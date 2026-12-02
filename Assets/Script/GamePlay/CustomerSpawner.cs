@@ -17,6 +17,17 @@ public class CustomerSpawner : MonoBehaviour
     [SerializeField] private float maxTargetTemp = 85f; // 最高要求温度
     [SerializeField] private float minPatienceTime = 10f; // 最短我慢時間
     [SerializeField] private float maxPatienceTime = 20f; // 最長我慢時間
+    [SerializeField] private float patiencePerDegree = 0.2f; // 要求温度が常温(50℃)から1℃離れるごとに増える我慢時間（秒）。温度調整は5℃/秒のため0.2秒/℃で調整時間をちょうど補う
+    [SerializeField] private float roomTemperature = 50f; // 常温（℃）。おしぼりの初期温度と合わせること
+    [SerializeField] private float easySpawnIntervalMultiplier = 1.3f; // EASYの客生成間隔の倍率（ゆっくり）
+    [SerializeField] private float hardSpawnIntervalMultiplier = 0.7f; // HARDの客生成間隔の倍率（ハイペース）
+    [SerializeField] private float easyMoveDurationMultiplier = 1.2f; // EASYの移動時間の倍率
+    [SerializeField] private float hardMoveDurationMultiplier = 0.75f; // HARDの移動時間の倍率
+    [SerializeField] private float firstSpawnMinWait = 0.2f; // 最初の客までの最短待ち時間（秒）
+    [SerializeField] private float firstSpawnMaxWait = 0.5f; // 最初の客までの最長待ち時間（秒）
+    [SerializeField] private float endlessMinIntervalFactor = 0.5f; // エンドレス進行MAX時の生成間隔（最小）の倍率
+    [SerializeField] private float endlessMaxIntervalFactor = 0.6f; // エンドレス進行MAX時の生成間隔（最大）の倍率
+    [SerializeField] private float endlessMinPatienceFactor = 0.7f; // エンドレス進行MAX時の我慢時間の下限倍率
 
     [SerializeField] private bool showDebugLog = true; // デバッグログの表示切り替え
 
@@ -42,7 +53,7 @@ public class CustomerSpawner : MonoBehaviour
             // 最初の生成時は待ち時間をほぼゼロ（0.2秒〜0.5秒程度）にしてすぐに客を呼び出す
             if (_isFirstSpawn)
             {
-                waitTime = Random.Range(0.2f, 0.5f);
+                waitTime = Random.Range(firstSpawnMinWait, firstSpawnMaxWait);
                 _isFirstSpawn = false;
             }
             else
@@ -56,8 +67,8 @@ public class CustomerSpawner : MonoBehaviour
                 if (GameManager.Instance != null && GameManager.Instance.CurrentMode == "ENDLESS")
                 {
                     float progress = GameManager.Instance.GetEndlessDifficultyProgress(); // 0.0 -> 1.0
-                    currentMinInterval = Mathf.Lerp(currentMinInterval, currentMinInterval * 0.5f, progress);
-                    currentMaxInterval = Mathf.Lerp(currentMaxInterval, currentMaxInterval * 0.6f, progress);
+                    currentMinInterval = Mathf.Lerp(currentMinInterval, currentMinInterval * endlessMinIntervalFactor, progress);
+                    currentMaxInterval = Mathf.Lerp(currentMaxInterval, currentMaxInterval * endlessMaxIntervalFactor, progress);
                 }
 
                 waitTime = Random.Range(currentMinInterval, currentMaxInterval);
@@ -92,9 +103,9 @@ public class CustomerSpawner : MonoBehaviour
 
         string diff = GameManager.Instance.CurrentDifficulty;
         if (diff == "EASY")
-            return 1.3f; // 生成間隔を少し広げる（ゆっくり）
+            return easySpawnIntervalMultiplier; // 生成間隔を少し広げる（ゆっくり）
         if (diff == "HARD")
-            return 0.7f; // 生成間隔を短くする（ハイペース）
+            return hardSpawnIntervalMultiplier; // 生成間隔を短くする（ハイペース）
         return 1.0f; // NORMAL
     }
 
@@ -106,9 +117,9 @@ public class CustomerSpawner : MonoBehaviour
 
         string diff = GameManager.Instance.CurrentDifficulty;
         if (diff == "EASY")
-            return baseMoveDuration * 1.2f;
+            return baseMoveDuration * easyMoveDurationMultiplier;
         if (diff == "HARD")
-            return baseMoveDuration * 0.75f;
+            return baseMoveDuration * hardMoveDurationMultiplier;
         return baseMoveDuration;
     }
 
@@ -157,8 +168,11 @@ public class CustomerSpawner : MonoBehaviour
             if (GameManager.Instance != null && GameManager.Instance.CurrentMode == "ENDLESS")
             {
                 float progress = GameManager.Instance.GetEndlessDifficultyProgress();
-                patience = Mathf.Lerp(maxPatienceTime, minPatienceTime * 0.7f, progress);
+                patience = Mathf.Lerp(maxPatienceTime, minPatienceTime * endlessMinPatienceFactor, progress);
             }
+
+            // 要求温度が常温から離れるほど、温度調整に時間がかかる分だけ我慢時間を延ばす
+            patience += Mathf.Abs(randomTemp - roomTemperature) * patiencePerDegree;
 
             customer.InitializeCustomer(randomTemp, patience);
 

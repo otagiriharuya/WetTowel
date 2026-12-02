@@ -1,4 +1,5 @@
 ﻿using DG.Tweening;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -185,7 +186,11 @@ public class UIManager : MonoBehaviour
     {
         if (scoreText != null)
         {
-            scoreText.text = $"SCORE: {currentScore:N0}"; // 3桁カンマ区切り表示
+            // タイムアタックは目標スコアまでの進み具合が見えるように「現在 / 目標」で表示する
+            if (GameManager.Instance != null && GameManager.Instance.CurrentMode == "TIME ATTACK")
+                scoreText.text = $"SCORE: {currentScore:N0} / {GameManager.Instance.TargetScoreForTimeAttack:N0}";
+            else
+                scoreText.text = $"SCORE: {currentScore:N0}"; // 3桁カンマ区切り表示
 
             // スコア加算時のパンチ演出
             scoreText.transform.DOKill();
@@ -276,13 +281,70 @@ public class UIManager : MonoBehaviour
             Debug.Log($"<color=magenta>【画面中央演出】</color> 判定: {eval} | ボーナス: {bonusPercent}% | 獲得スコア: {finalScore}pt");
     }
 
+    // タイムアタック達成時の演出：中央に CLEAR! を出し、リザルト表示まで残す。
+    // EndGame で timeScale=0 になるため、演出は timeScale に依存しない更新にする。
+    private void ShowTimeAttackClear()
+    {
+        if (centerPopupPanel == null || GameManager.Instance == null)
+            return;
+
+        float clearTime = GameManager.Instance.ElapsedTimeForTimeAttack;
+        int score = GameManager.Instance.CurrentScore;
+
+        if (popupEvalText != null)
+        {
+            popupEvalText.text = "CLEAR!";
+            popupEvalText.color = Color.yellow;
+        }
+        if (popupBonusText != null)
+            popupBonusText.text = $"TIME: {clearTime:F2} 秒";
+        if (popupScoreText != null)
+        {
+            popupScoreText.text = $"SCORE: {score:N0} pt";
+            popupScoreText.color = Color.white;
+        }
+
+        // 既存のポップアップ演出アニメーションがあればキルして初期化
+        _popupTween?.Kill();
+        centerPopupPanel.SetActive(true);
+        centerPopupPanel.transform.localScale = Vector3.zero;
+
+        Sequence clearSeq = DOTween.Sequence().SetUpdate(true);
+        clearSeq.Append(centerPopupPanel.transform.DOScale(Vector3.one * 1.2f, 0.15f).SetEase(Ease.OutBack))
+                .Append(centerPopupPanel.transform.DOScale(Vector3.one, 0.1f))
+                .AppendInterval(1.2f)
+                .Append(centerPopupPanel.transform.DOScale(Vector3.zero, 0.2f).SetEase(Ease.InBack))
+                .OnComplete(() => centerPopupPanel.SetActive(false));
+
+        _popupTween = clearSeq;
+
+        if (showDebugLog)
+            Debug.Log($"<color=yellow>【タイムアタック達成】</color> TIME: {clearTime:F2} 秒 | SCORE: {score:N0} pt");
+    }
+
     // ゲーム状態変更（GameOver画面表示）のポップアップ制御
     private void HandleStateChanged(GameState state)
     {
         if (state == GameState.GameOver || state == GameState.GameClear)
         {
-            ShowResultPanel(state == GameState.GameClear);
+            // タイムアタックのクリアは達成感のため、達成演出を見せてからリザルトを表示する
+            if (state == GameState.GameClear && GameManager.Instance != null &&
+                GameManager.Instance.CurrentMode == "TIME ATTACK")
+            {
+                ShowTimeAttackClear();
+                StartCoroutine(ShowResultAfterDelay(1.8f, true));
+            }
+            else
+            {
+                ShowResultPanel(state == GameState.GameClear);
+            }
         }
+    }
+
+    private IEnumerator ShowResultAfterDelay(float delay, bool isClear)
+    {
+        yield return new WaitForSecondsRealtime(delay);
+        ShowResultPanel(isClear);
     }
 
     // モード別専用リザルト画面の組み立てと表示

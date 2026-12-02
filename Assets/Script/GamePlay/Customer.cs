@@ -21,6 +21,31 @@ public class Customer : MonoBehaviour
     [SerializeField] private float greatThreshold = 15f; // ±15以内
     [SerializeField] private float goodThreshold = 30f; // ±30以内
 
+    // 難易度ごとの判定倍率・スコア倍率（Inspectorで調整可。NORMALの基準値は上の閾値そのもの）
+    [System.Serializable]
+    public class DifficultySettings
+    {
+        public float perfectMultiplier = 1f; // PERFECT判定の倍率
+        public float greatMultiplier = 1f; // GREAT判定の倍率
+        public float goodMultiplier = 1f; // GOOD判定の倍率
+        public float scoreMultiplier = 1f; // スコア倍率
+    }
+    [SerializeField] private DifficultySettings easyDifficulty = new DifficultySettings { perfectMultiplier = 1.6f, greatMultiplier = 1.5f, goodMultiplier = 1.3f, scoreMultiplier = 0.8f };
+    [SerializeField] private DifficultySettings normalDifficulty = new DifficultySettings { perfectMultiplier = 1f, greatMultiplier = 1f, goodMultiplier = 1f, scoreMultiplier = 1f };
+    [SerializeField] private DifficultySettings hardDifficulty = new DifficultySettings { perfectMultiplier = 0.6f, greatMultiplier = 0.7f, goodMultiplier = 0.8f, scoreMultiplier = 1.5f };
+
+    [SerializeField] private int perfectScore = 1000; // PERFECTの基礎点
+    [SerializeField] private int greatScore = 600; // GREATの基礎点
+    [SerializeField] private int goodScore = 300; // GOODの基礎点
+    [SerializeField] private int missScore = -200; // 失敗作（焦げ・カチコチ）のスコア
+
+    [SerializeField] private float fastServePatienceRatio = 0.7f; // この我慢残量以上なら早い提供
+    [SerializeField] private float fastServeMultiplier = 2.0f; // 早い提供のスコア倍率
+    [SerializeField] private float slowServePatienceRatio = 0.3f; // この我慢残量未満ならギリギリ提供
+    [SerializeField] private float slowServeMultiplier = 0.8f; // ギリギリ提供のスコア倍率
+    [SerializeField] private float comboBonusPerCombo = 0.2f; // 1コンボあたりの倍率加算（+20%）
+    [SerializeField] private float comboMultiplierCap = 20.0f; // コンボ倍率の上限
+
     [SerializeField] private Image patienceBarImage; // ゲージ表示用のUI
     [SerializeField] private Text tempText; // 要求温度を表示するテキスト（例: "75℃" や "極熱"）
     [SerializeField] private Image tempIconSprite; // 要求温度の吹き出しやアイコンのスプライト
@@ -111,27 +136,23 @@ public class Customer : MonoBehaviour
     {
         string diff = GameManager.Instance != null ? GameManager.Instance.CurrentDifficulty : "NORMAL";
 
+        DifficultySettings settings;
         switch (diff)
         {
             case "EASY":
-                _appliedPerfectThreshold = perfectThreshold * 1.6f; // 判定がゆるい (例: ±8)
-                _appliedGreatThreshold = greatThreshold * 1.5f; // (例: ±22.5)
-                _appliedGoodThreshold = goodThreshold * 1.3f; // (例: ±39)
-                _difficultyScoreMultiplier = 0.8f; // スコア加算控えめ
+                settings = easyDifficulty;
                 break;
             case "HARD":
-                _appliedPerfectThreshold = perfectThreshold * 0.6f; // 判定が厳しい (例: ±3)
-                _appliedGreatThreshold = greatThreshold * 0.7f; // (例: ±10.5)
-                _appliedGoodThreshold = goodThreshold * 0.8f; // (例: ±24)
-                _difficultyScoreMultiplier = 1.5f; // スコア加算大幅
+                settings = hardDifficulty;
                 break;
             default: // NORMAL
-                _appliedPerfectThreshold = perfectThreshold;
-                _appliedGreatThreshold = greatThreshold;
-                _appliedGoodThreshold = goodThreshold;
-                _difficultyScoreMultiplier = 1.0f;
+                settings = normalDifficulty;
                 break;
         }
+        _appliedPerfectThreshold = perfectThreshold * settings.perfectMultiplier;
+        _appliedGreatThreshold = greatThreshold * settings.greatMultiplier;
+        _appliedGoodThreshold = goodThreshold * settings.goodMultiplier;
+        _difficultyScoreMultiplier = settings.scoreMultiplier;
     }
 
     // 移動状態の設定
@@ -230,7 +251,7 @@ public class Customer : MonoBehaviour
         if (wetTowel.CurrentState != WetTowelState.Normal)
         {
             SetExpression(angrySprite);
-            ProcessEvaluation(CustomerEvaluation.Miss, 0, 0, -200);
+            ProcessEvaluation(CustomerEvaluation.Miss, 0, 0, missScore);
             PlayExitAnimation(false);
             return;
         }
@@ -243,17 +264,17 @@ public class Customer : MonoBehaviour
         if (tempDiff <= _appliedPerfectThreshold)
         {
             eval = CustomerEvaluation.Perfect;
-            baseScore = 1000;
+            baseScore = perfectScore;
         }
         else if (tempDiff <= _appliedGreatThreshold)
         {
             eval = CustomerEvaluation.Great;
-            baseScore = 600;
+            baseScore = greatScore;
         }
         else if (tempDiff <= _appliedGoodThreshold)
         {
             eval = CustomerEvaluation.Good;
-            baseScore = 300;
+            baseScore = goodScore;
         }
         else
         {
@@ -263,13 +284,13 @@ public class Customer : MonoBehaviour
 
         // 我慢ゲージ残量によるスコア倍率計算
         float timeMultiplier = 1.0f;
-        if (PatienceRatio >= 0.7f)
+        if (PatienceRatio >= fastServePatienceRatio)
         {
-            timeMultiplier = 2.0f; // 素早い提供
+            timeMultiplier = fastServeMultiplier; // 素早い提供
         }
-        else if (PatienceRatio < 0.3f)
+        else if (PatienceRatio < slowServePatienceRatio)
         {
-            timeMultiplier = 0.8f; // ギリギリ提供補正
+            timeMultiplier = slowServeMultiplier; // ギリギリ提供補正
         }
 
         // コンボ倍率の計算
@@ -277,8 +298,7 @@ public class Customer : MonoBehaviour
         float comboMultiplier = 1.0f;
         if (GameManager.Instance != null && GameManager.Instance.ComboCount > 0)
         {
-            float bonusPerCombo = 0.2f; // 1コンボにつき +20% 加算
-            comboMultiplier = Mathf.Min(20.0f, 1.0f + (GameManager.Instance.ComboCount * bonusPerCombo));
+            comboMultiplier = Mathf.Min(comboMultiplierCap, 1.0f + (GameManager.Instance.ComboCount * comboBonusPerCombo));
         }
 
         // 総合ボーナス率
