@@ -534,20 +534,50 @@ MonoBehaviour:
   tempText: {fileID: 3151202452081607543}
   tempIconSprite: {fileID: 6365930860886145774}
   bodyRenderer: {fileID: 8645553425462399842}
-  normalSprite: {fileID: 21300000, guid: 03c06421b34c924878d51a4fdd9852ed, type: 3}
-  happySprite: {fileID: 21300000, guid: b6a47593725129a7291e3c549887df86, type: 3}
-  angrySprite: {fileID: 21300000, guid: 042e13fb8be137bd2b5034721ea84490, type: 3}
+  normalSprite: {fileID: 21300000, guid: a3a0f21afd744deeb83c422be929b049, type: 3}
+  happySprite: {fileID: 21300000, guid: 32c3717d812a491b9782939777e20b87, type: 3}
+  angrySprite: {fileID: 21300000, guid: 0483b0250d0248779a614c58e7c9d930, type: 3}
   sparkleSprite: {fileID: 21300000, guid: 71eafe84e3922cdd7a7f4c848d1247ff, type: 3}
   looks:
-  - normal: {fileID: 21300000, guid: 03c06421b34c924878d51a4fdd9852ed, type: 3}
-    happy: {fileID: 21300000, guid: b6a47593725129a7291e3c549887df86, type: 3}
-    angry: {fileID: 21300000, guid: 042e13fb8be137bd2b5034721ea84490, type: 3}
-  - normal: {fileID: 21300000, guid: ed00408bcb3cc44e1aff9c63f153872a, type: 3}
-    happy: {fileID: 21300000, guid: 4193a9e84326babb6b482699d771cc04, type: 3}
-    angry: {fileID: 21300000, guid: e73d2ea3db6a138bda27c71c0177fc2a, type: 3}
-  - normal: {fileID: 21300000, guid: 9e4d1cf17efab9ff693c1527e5546025, type: 3}
-    happy: {fileID: 21300000, guid: 2ce5e533abaf54ce898cc064a632f58e, type: 3}
-    angry: {fileID: 21300000, guid: b65b173457ec7b166acf60d9de67a4df, type: 3}
+  - normal: {fileID: 21300000, guid: a3a0f21afd744deeb83c422be929b049, type: 3}
+    happy: {fileID: 21300000, guid: 32c3717d812a491b9782939777e20b87, type: 3}
+    angry: {fileID: 21300000, guid: 0483b0250d0248779a614c58e7c9d930, type: 3}
+  - normal: {fileID: 21300000, guid: 570fc1c22caf4fff869ce38e52ba77c9, type: 3}
+    happy: {fileID: 21300000, guid: fada3208aa664439ab994e1cf83cdce9, type: 3}
+    angry: {fileID: 21300000, guid: 9519be849b094963822042f76676e8d0, type: 3}
+  - normal: {fileID: 21300000, guid: e3791d4fdbd247f4a7abe18b92b2bec6, type: 3}
+    happy: {fileID: 21300000, guid: dbf19b1ba00e41d8a43fd0b28c20734c, type: 3}
+    angry: {fileID: 21300000, guid: 00796519ba5249dca27ea74675d064a0, type: 3}
+  hurriedLooks:
+  - normal: {fileID: 21300000, guid: af0cb33b874c46eaaf51042ebd14db87, type: 3}
+    happy: {fileID: 21300000, guid: 305517b04ba84eb980f04f4a3c17d7d6, type: 3}
+    angry: {fileID: 21300000, guid: ea4358f8726f4638bedb893245592445, type: 3}
+  - normal: {fileID: 21300000, guid: ad8be86f5d294c1d985efaf82d6f1ae6, type: 3}
+    happy: {fileID: 21300000, guid: 8748076ae84c4eeebf8194293d6001ba, type: 3}
+    angry: {fileID: 21300000, guid: 2755902751bf470ba0ce9942d33e6496, type: 3}
+  - normal: {fileID: 21300000, guid: 1209494ed5704d0ba5be4638a4a02579, type: 3}
+    happy: {fileID: 21300000, guid: a18ac3401f734d0f98590156c8c5171e, type: 3}
+    angry: {fileID: 21300000, guid: a81ffaab86e747cfa72d229aacdcd749, type: 3}
+  relaxedLooks:
+  - normal: {fileID: 21300000, guid: b445bbac67c24ec08553da7da08fa7d6, type: 3}
+    happy: {fileID: 21300000, guid: 91ed2466921f4b91a4160234fb7916c6, type: 3}
+    angry: {fileID: 21300000, guid: be92ce4e92864de482415d8a5275a10e, type: 3}
+  - normal: {fileID: 21300000, guid: 212d736bf01d4bb79c29122fec04fd5f, type: 3}
+    happy: {fileID: 21300000, guid: e7d36edefad94a6bae78f05d872a45d3, type: 3}
+    angry: {fileID: 21300000, guid: 371a3b50f6364889a87d19ebb0e2a03c, type: 3}
+  - normal: {fileID: 21300000, guid: 9e983ec3fdf6453e82f2b64f976e98a8, type: 3}
+    happy: {fileID: 21300000, guid: 2bb2a5f5e84b4a1988bc0bbc53577beb, type: 3}
+    angry: {fileID: 21300000, guid: f8d7bc02911f4d359eb4375bcd6c0534, type: 3}
+  bonusLooks:
+  - normal: {fileID: 21300000, guid: 05d03e522d0a4cf79de368aa91ba54c9, type: 3}
+    happy: {fileID: 21300000, guid: afb668c2f60d4cb5927f76489e1af6d9, type: 3}
+    angry: {fileID: 21300000, guid: c163030ee34b43f1add46cbfaa2267b1, type: 3}
+  - normal: {fileID: 21300000, guid: 6d35966988794ac7b567432e9eb3d0b8, type: 3}
+    happy: {fileID: 21300000, guid: e11917f81cbe49be9722d34af3314ef1, type: 3}
+    angry: {fileID: 21300000, guid: 7b32f5d1fc39406883b827e189929758, type: 3}
+  - normal: {fileID: 21300000, guid: cb560356e9a74c6c98ded81f56b822f0, type: 3}
+    happy: {fileID: 21300000, guid: 2864441c323d4529a56a4fe8bbd2df91, type: 3}
+    angry: {fileID: 21300000, guid: 1071c7cb12684cb78178b0f1f0df0e77, type: 3}
   coldTempColor: {r: 0, g: 1, b: 1, a: 1}
   normalTempColor: {r: 1, g: 1, b: 1, a: 1}
   hotTempColor: {r: 1, g: 0, b: 0, a: 1}

@@ -12,6 +12,15 @@ public enum CustomerEvaluation
     Miss // 誤差 大 または 失敗作（焦げ・カチコチ）
 }
 
+// 客のタイプ（法被の色で見分ける）
+public enum CustomerType
+{
+    Normal, // ふつう（藍色の法被）
+    Hurried, // せっかち（赤い法被）
+    Relaxed, // のんびり（緑色の法被）
+    Bonus // ボーナスキャラ（金色の法被）
+}
+
 public class Customer : MonoBehaviour
 {
     private float targetTemperature = 75f; // 要求温度（0〜100）
@@ -65,8 +74,13 @@ public class Customer : MonoBehaviour
         public Sprite angry;
     }
     [SerializeField] private CustomerLook[] looks;
+    [SerializeField] private CustomerLook[] hurriedLooks; // せっかち用の見た目（赤い法被）
+    [SerializeField] private CustomerLook[] relaxedLooks; // のんびり用の見た目（緑色の法被）
+    [SerializeField] private CustomerLook[] bonusLooks; // ボーナスキャラ用の見た目（金色の法被）
     public int LookIndex { get; private set; } = -1; // 今回の来店で選ばれた見た目
     public int LookCount => looks != null ? looks.Length : 0;
+    public CustomerType CurrentType { get; private set; } = CustomerType.Normal; // 今回の客のタイプ
+    private float _typeScoreMultiplier = 1.0f; // タイプのスコア倍率
 
     [SerializeField] private Color coldTempColor = Color.cyan; // 極冷（0℃付近）
     [SerializeField] private Color normalTempColor = Color.white; // 常温（50℃付近）
@@ -103,12 +117,7 @@ public class Customer : MonoBehaviour
         if (looks != null && looks.Length > 0)
         {
             LookIndex = Random.Range(0, looks.Length);
-            CustomerLook look = looks[LookIndex];
-            if (look.normal != null) normalSprite = look.normal;
-            if (look.happy != null) happySprite = look.happy;
-            if (look.angry != null) angrySprite = look.angry;
-            if (bodyRenderer != null && normalSprite != null)
-                bodyRenderer.sprite = normalSprite;
+            ApplyLookForType();
         }
     }
 
@@ -155,6 +164,26 @@ public class Customer : MonoBehaviour
         _difficultyScoreMultiplier = settings.scoreMultiplier;
     }
 
+    // タイプに合った見た目（法被の色）を適用する
+    private void ApplyLookForType()
+    {
+        CustomerLook[] typeLooks = CurrentType switch
+        {
+            CustomerType.Hurried => hurriedLooks,
+            CustomerType.Relaxed => relaxedLooks,
+            CustomerType.Bonus => bonusLooks,
+            _ => looks,
+        };
+        if (typeLooks == null || typeLooks.Length == 0 || LookIndex < 0 || LookIndex >= typeLooks.Length)
+            return;
+        CustomerLook look = typeLooks[LookIndex];
+        if (look.normal != null) normalSprite = look.normal;
+        if (look.happy != null) happySprite = look.happy;
+        if (look.angry != null) angrySprite = look.angry;
+        if (bodyRenderer != null && normalSprite != null)
+            bodyRenderer.sprite = normalSprite;
+    }
+
     // 移動状態の設定
     public void SetMovingState(bool isMoving)
     {
@@ -180,20 +209,23 @@ public class Customer : MonoBehaviour
         }
     }
 
-    // 客の要求パラメータ（要求温度・我慢時間）を初期化
-    public void InitializeCustomer(float targetTemp, float patienceTime)
+    // 客の要求パラメータ（要求温度・我慢時間・タイプ）を初期化
+    public void InitializeCustomer(float targetTemp, float patienceTime, CustomerType type, float typeScoreMultiplier)
     {
         targetTemperature = Mathf.Clamp(targetTemp, 0f, 100f);
         maxPatienceTime = patienceTime;
         _currentPatienceTime = maxPatienceTime;
         _isServed = false;
+        CurrentType = type;
+        _typeScoreMultiplier = typeScoreMultiplier;
+        ApplyLookForType(); // タイプの法被の色を反映
 
         ApplyDifficultySettings(); // 難易度再確認・反映
         UpdatePatienceUI();
         UpdateTargetTempVisual(); // 要求温度の見た目を更新
 
         if (showDebugLog)
-            Debug.Log($"<color=cyan>【客登場】</color> 要求温度: {targetTemperature:F1} ℃ | 我慢時間: {maxPatienceTime} 秒");
+            Debug.Log($"<color=cyan>【客登場】</color> タイプ: {type} | 要求温度: {targetTemperature:F1} ℃ | 我慢時間: {maxPatienceTime} 秒");
     }
 
     // 要求温度のテキストおよびアイコンカラーを更新
@@ -302,7 +334,7 @@ public class Customer : MonoBehaviour
         }
 
         // 総合ボーナス率
-        float totalMultiplier = timeMultiplier * _difficultyScoreMultiplier * comboMultiplier;
+        float totalMultiplier = timeMultiplier * _difficultyScoreMultiplier * comboMultiplier * _typeScoreMultiplier;
         int totalBonusPercent = Mathf.RoundToInt(totalMultiplier * 100f);
 
         int finalScore = Mathf.RoundToInt(baseScore * totalMultiplier);
@@ -333,7 +365,8 @@ public class Customer : MonoBehaviour
         // GameManagerへスコアと判定を通知
         if (GameManager.Instance != null)
         {
-            GameManager.Instance.AddScore(finalScore, eval);
+            bool isBonusPerfect = eval == CustomerEvaluation.Perfect && CurrentType == CustomerType.Bonus;
+            GameManager.Instance.AddScore(finalScore, eval, isBonusPerfect);
         }
     }
 
@@ -373,13 +406,22 @@ public class Customer : MonoBehaviour
 
         _isServed = true;
 
-        if (showDebugLog)
-            Debug.LogWarning($"<color=red>【怒り退場】</color> 客の我慢限界！ スコア: -500 pt");
-
-        // GameManagerへペナルティ通知
-        if (GameManager.Instance != null)
+        // ボーナスキャラの退場はペナルティなし
+        if (CurrentType == CustomerType.Bonus)
         {
-            GameManager.Instance.ApplyAngerPenalty();
+            if (showDebugLog)
+                Debug.Log("<color=yellow>【ボーナス退場】</color> ボーナスキャラが帰った。ペナルティなし。");
+        }
+        else
+        {
+            if (showDebugLog)
+                Debug.LogWarning($"<color=red>【怒り退場】</color> 客の我慢限界！ スコア: -500 pt");
+
+            // GameManagerへペナルティ通知
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.ApplyAngerPenalty();
+            }
         }
 
         SetExpression(angrySprite);

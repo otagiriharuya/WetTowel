@@ -21,6 +21,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private float easyStartTimeBonus = 20f; // EASYの初期時間ボーナス
     [SerializeField] private float hardStartTimeBonus = -15f; // HARDの初期時間ペナルティ
     [SerializeField] private float perfectTimeBonus = 2.0f; // PERFECT時の時間回復
+    [SerializeField] private float bonusPerfectTimeBonus = 3.0f; // ボーナスキャラPERFECT時の追加時間回復（秒、STANDARDのみ）
     [SerializeField] private float missTimePenalty = -2.0f; // ミス時の時間減少
     [SerializeField] private int angerScorePenalty = 500; // 怒り退場のスコア減少
     [SerializeField] private float angerTimePenalty = 5.0f; // 怒り退場の時間減少
@@ -210,7 +211,7 @@ public class GameManager : MonoBehaviour
     }
 
     // スコア加算 ＆ コンボ・時間回復処理
-    public void AddScore(int amount, CustomerEvaluation eval)
+    public void AddScore(int amount, CustomerEvaluation eval, bool isBonusPerfect = false)
     {
         if (_currentState != GameState.Playing)
             return;
@@ -266,7 +267,7 @@ public class GameManager : MonoBehaviour
         {
             if (eval == CustomerEvaluation.Perfect)
             {
-                AddTime(perfectTimeBonus);
+                AddTime(perfectTimeBonus + (isBonusPerfect ? bonusPerfectTimeBonus : 0f));
             }
             else if (eval == CustomerEvaluation.Miss)
             {
