@@ -18,15 +18,15 @@ public class GameManager : MonoBehaviour
     [SerializeField] private float initialTime = 60f; // 初期制限時間（秒）
     [SerializeField] private float maxTime = 99f; // 制限時間の最大値（上限を設定してオーバーフロー防止）
     [SerializeField] private int targetScoreForTimeAttack = 5000; // タイムアタックの目標スコア
-    [SerializeField] private float easyStartTimeBonus = 20f; // EASYの初期時間ボーナス（秒）
-    [SerializeField] private float hardStartTimeBonus = -15f; // HARDの初期時間ペナルティ（秒）
-    [SerializeField] private float perfectTimeBonus = 2.0f; // PERFECT時の時間回復（秒）
-    [SerializeField] private float missTimePenalty = -2.0f; // ミス時の時間減少（秒）
+    [SerializeField] private float easyStartTimeBonus = 20f; // EASYの初期時間ボーナス
+    [SerializeField] private float hardStartTimeBonus = -15f; // HARDの初期時間ペナルティ
+    [SerializeField] private float perfectTimeBonus = 2.0f; // PERFECT時の時間回復
+    [SerializeField] private float missTimePenalty = -2.0f; // ミス時の時間減少
     [SerializeField] private int angerScorePenalty = 500; // 怒り退場のスコア減少
-    [SerializeField] private float angerTimePenalty = 5.0f; // 怒り退場の時間減少（秒）
+    [SerializeField] private float angerTimePenalty = 5.0f; // 怒り退場の時間減少
     [SerializeField] private int endlessMissLimit = 3; // エンドレスの終了ミス回数
-    [SerializeField] private float endlessRampSeconds = 120f; // エンドレスがHARD相当まで上がる時間（秒）
-    [SerializeField] private float endlessInitialTime = 999f; // エンドレスの初期時間（制限なしの目安）
+    [SerializeField] private float endlessRampSeconds = 120f; // エンドレスがHARD相当まで上がる時間
+    [SerializeField] private float endlessInitialTime = 999f; // エンドレスの初期時間
 
     [SerializeField] private bool showDebugLog = true; // デバッグログの表示切り替え
 

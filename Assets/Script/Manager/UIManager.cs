@@ -192,7 +192,7 @@ public class UIManager : MonoBehaviour
             else
                 scoreText.text = $"SCORE: {currentScore:N0}"; // 3桁カンマ区切り表示
 
-            // スコア加算時のパンチ演出
+            // スコア加算時の演出
             scoreText.transform.DOKill();
             scoreText.transform.localScale = Vector3.one;
             scoreText.transform.DOPunchScale(Vector3.one * 0.15f, 0.15f, 10, 1f);
@@ -281,8 +281,7 @@ public class UIManager : MonoBehaviour
             Debug.Log($"<color=magenta>【画面中央演出】</color> 判定: {eval} | ボーナス: {bonusPercent}% | 獲得スコア: {finalScore}pt");
     }
 
-    // タイムアタック達成時の演出：中央に CLEAR! を出し、リザルト表示まで残す。
-    // EndGame で timeScale=0 になるため、演出は timeScale に依存しない更新にする。
+    // タイムアタック達成時の演出：中央に CLEAR! を出し、リザルト表示まで残す
     private void ShowTimeAttackClear()
     {
         if (centerPopupPanel == null || GameManager.Instance == null)

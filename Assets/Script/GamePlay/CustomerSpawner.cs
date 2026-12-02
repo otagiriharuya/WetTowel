@@ -9,22 +9,22 @@ public class CustomerSpawner : MonoBehaviour
     [SerializeField] private Transform spawnPoint; // 客が生成される初期位置
     [SerializeField] private Transform[] counterSeats; // 客が着席するカウンター位置
 
-    [SerializeField] private float baseMinSpawnInterval = 3f; // 次の客が来る最小時間（秒）
-    [SerializeField] private float baseMaxSpawnInterval = 6f; // 次の客が来る最大時間（秒）
-    [SerializeField] private float baseMoveDuration = 1.2f; // 移動時間（秒）
+    [SerializeField] private float baseMinSpawnInterval = 3f; // 次の客が来る最小時間
+    [SerializeField] private float baseMaxSpawnInterval = 6f; // 次の客が来る最大時間
+    [SerializeField] private float baseMoveDuration = 1.2f; // 移動時間
 
     [SerializeField] private float minTargetTemp = 20f; // 最低要求温度
     [SerializeField] private float maxTargetTemp = 85f; // 最高要求温度
     [SerializeField] private float minPatienceTime = 10f; // 最短我慢時間
     [SerializeField] private float maxPatienceTime = 20f; // 最長我慢時間
-    [SerializeField] private float patiencePerDegree = 0.2f; // 要求温度が常温(50℃)から1℃離れるごとに増える我慢時間（秒）。温度調整は5℃/秒のため0.2秒/℃で調整時間をちょうど補う
-    [SerializeField] private float roomTemperature = 50f; // 常温（℃）。おしぼりの初期温度と合わせること
+    [SerializeField] private float patiencePerDegree = 0.2f; // 要求温度が常温から1℃離れるごとに増える我慢時間
+    [SerializeField] private float roomTemperature = 50f; // 常温
     [SerializeField] private float easySpawnIntervalMultiplier = 1.3f; // EASYの客生成間隔の倍率（ゆっくり）
     [SerializeField] private float hardSpawnIntervalMultiplier = 0.7f; // HARDの客生成間隔の倍率（ハイペース）
     [SerializeField] private float easyMoveDurationMultiplier = 1.2f; // EASYの移動時間の倍率
     [SerializeField] private float hardMoveDurationMultiplier = 0.75f; // HARDの移動時間の倍率
-    [SerializeField] private float firstSpawnMinWait = 0.2f; // 最初の客までの最短待ち時間（秒）
-    [SerializeField] private float firstSpawnMaxWait = 0.5f; // 最初の客までの最長待ち時間（秒）
+    [SerializeField] private float firstSpawnMinWait = 0.2f; // 最初の客までの最短待ち時間
+    [SerializeField] private float firstSpawnMaxWait = 0.5f; // 最初の客までの最長待ち時間
     [SerializeField] private float endlessMinIntervalFactor = 0.5f; // エンドレス進行MAX時の生成間隔（最小）の倍率
     [SerializeField] private float endlessMaxIntervalFactor = 0.6f; // エンドレス進行MAX時の生成間隔（最大）の倍率
     [SerializeField] private float endlessMinPatienceFactor = 0.7f; // エンドレス進行MAX時の我慢時間の下限倍率

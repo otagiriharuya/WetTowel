@@ -14,14 +14,14 @@ public enum CustomerEvaluation
 
 public class Customer : MonoBehaviour
 {
-    [SerializeField] private float targetTemperature = 75f; // 要求温度（0〜100）
-    [SerializeField] private float maxPatienceTime = 15f; // 我慢できる最大時間（秒）
+    private float targetTemperature = 75f; // 要求温度（0〜100）
+    private float maxPatienceTime = 15f; // 我慢できる最大時間（秒）
 
     [SerializeField] private float perfectThreshold = 5f; // ±5以内
     [SerializeField] private float greatThreshold = 15f; // ±15以内
     [SerializeField] private float goodThreshold = 30f; // ±30以内
 
-    // 難易度ごとの判定倍率・スコア倍率（Inspectorで調整可。NORMALの基準値は上の閾値そのもの）
+    // 難易度ごとの判定倍率・スコア倍率
     [System.Serializable]
     public class DifficultySettings
     {
