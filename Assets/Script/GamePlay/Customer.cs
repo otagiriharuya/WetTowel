@@ -12,7 +12,7 @@ public enum CustomerEvaluation
     Miss // 誤差 大 または 失敗作（焦げ・カチコチ）
 }
 
-// 客のタイプ（法被の色で見分ける）
+// 客のタイプ（頭の上のマークで見分ける。法被の色も同じ色）
 public enum CustomerType
 {
     Normal, // ふつう（藍色の法被）
@@ -82,6 +82,10 @@ public class Customer : MonoBehaviour
     public CustomerType CurrentType { get; private set; } = CustomerType.Normal; // 今回の客のタイプ
     private float _typeScoreMultiplier = 1.0f; // タイプのスコア倍率
 
+    [SerializeField] private GameObject typeMarkBadge; // タイプマークの台（頭の上）
+    [SerializeField] private Text typeMarkText; // タイプマーク（! / ♪ / ★。ふつうはなし）
+    [SerializeField] private Text typeMarkOutlineText; // タイプマークのフチ（黒・一回り大きい同じ文字を後ろに重ねる）
+
     [SerializeField] private Color coldTempColor = Color.cyan; // 極冷（0℃付近）
     [SerializeField] private Color normalTempColor = Color.white; // 常温（50℃付近）
     [SerializeField] private Color hotTempColor = Color.red; // 極熱（100℃付近）
@@ -89,6 +93,7 @@ public class Customer : MonoBehaviour
     [SerializeField] private bool showDebugLog = true; // デバッグログの表示切り替え
 
     private float _currentPatienceTime; // 現在の残り我慢時間
+    private float _gaugeFullHeight = -1f; // 我慢ゲージの満タン時の高さ（初回にプレハブ値から取得）
     private bool _isServed = false; // すでに提供済みか
     private bool _isMoving = false; // 移動中フラグ
 
@@ -167,6 +172,7 @@ public class Customer : MonoBehaviour
     // タイプに合った見た目（法被の色）を適用する
     private void ApplyLookForType()
     {
+        UpdateTypeMark(); // 頭の上のタイプマークを反映
         CustomerLook[] typeLooks = CurrentType switch
         {
             CustomerType.Hurried => hurriedLooks,
@@ -184,6 +190,44 @@ public class Customer : MonoBehaviour
             bodyRenderer.sprite = normalSprite;
     }
 
+    // 頭の上のタイプマークを更新する（法被がカウンターに隠れるため、マークで見分ける）
+    private void UpdateTypeMark()
+    {
+        if (typeMarkBadge == null || typeMarkText == null)
+            return;
+        // 音符は他の記号より見かけが小さいため、のんびりだけ一回り大きくする
+        int frontSize = CurrentType == CustomerType.Relaxed ? 96 : 78;
+        typeMarkText.fontSize = frontSize;
+        if (typeMarkOutlineText != null)
+            typeMarkOutlineText.fontSize = frontSize + 12;
+        switch (CurrentType)
+        {
+            case CustomerType.Hurried:
+                typeMarkBadge.SetActive(true);
+                typeMarkText.text = "!";
+                if (typeMarkOutlineText != null) typeMarkOutlineText.text = "!";
+                typeMarkText.color = new Color(1.0f, 0.42f, 0.37f); // 明るい赤
+                break;
+            case CustomerType.Relaxed:
+                typeMarkBadge.SetActive(true);
+                typeMarkText.text = "♪";
+                if (typeMarkOutlineText != null) typeMarkOutlineText.text = "♪";
+                typeMarkText.color = new Color(0.44f, 0.81f, 0.59f); // 明るい緑
+                break;
+            case CustomerType.Bonus:
+                typeMarkBadge.SetActive(true);
+                typeMarkText.text = "★";
+                if (typeMarkOutlineText != null) typeMarkOutlineText.text = "★";
+                typeMarkText.color = new Color(0.96f, 0.72f, 0.11f); // 金
+                break;
+            default: // Normal：マークなし
+                typeMarkBadge.SetActive(false);
+                typeMarkText.text = "";
+                if (typeMarkOutlineText != null) typeMarkOutlineText.text = "";
+                break;
+        }
+    }
+
     // 移動状態の設定
     public void SetMovingState(bool isMoving)
     {
@@ -191,11 +235,14 @@ public class Customer : MonoBehaviour
     }
 
     // 我慢ゲージUIの量および色を更新
+    // 長さで残り時間を示す。下端を固定して上から減る（fillAmount では減りが表示されなかったため）
     private void UpdatePatienceUI()
     {
         if (patienceBarImage != null)
         {
-            patienceBarImage.fillAmount = PatienceRatio;
+            RectTransform gaugeRect = patienceBarImage.rectTransform;
+            if (_gaugeFullHeight < 0f) _gaugeFullHeight = gaugeRect.sizeDelta.y;
+            gaugeRect.sizeDelta = new Vector2(gaugeRect.sizeDelta.x, _gaugeFullHeight * PatienceRatio);
 
             // ゲージが減るにつれて緑→黄→赤へ色を変化させる
             if (PatienceRatio > 0.5f)

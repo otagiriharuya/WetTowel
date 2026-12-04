@@ -27,7 +27,7 @@ public class HowToPlayPanel : MonoBehaviour
         "TIME ATTACK\n5000点でクリア。\n経過時間を計る。\n難易度はHARD固定。",
         "SCORE ATTACK\n制限時間内にできるだけ多く稼ぐ。\nPERFECTで+2秒、ミスで-2秒。\n難易度はHARD固定。",
         "ENDLESS\n時間制限なし。\nミス3回で終了。\n時間がたつほど難しくなる。",
-        "客のタイプ\n法被の色でタイプがわかる。\n赤はせっかち。短いが点が高い。\n藍はふつう。緑はのんびり。長いが点が低い。\n金色はボーナスキャラ。まれに来る。点が3倍。"
+        "客のタイプ\n頭の上のマークでタイプがわかる。\n！はせっかち。短いが点が高い。\nマークなしはふつう。♪はのんびり。長いが点が低い。\n★はボーナスキャラ。まれに来る。点が3倍。\n法被の色もマークと同じ色。"
     };
 
     private string[] Pages => kind == PanelKind.Rules ? RulesPages : FlowPages;
