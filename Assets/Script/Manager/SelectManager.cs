@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections;
+using UnityEngine;
 using UnityEngine.UI;
 using DG.Tweening;
 
@@ -141,7 +142,7 @@ public class SelectManager : MonoBehaviour
             }
             else if (selectedMode == "ENDLESS")
             {
-                difficultyText.text = "EASY ➔ HARD";
+                difficultyText.text = "EASY → HARD";
             }
             else
             {
@@ -151,6 +152,13 @@ public class SelectManager : MonoBehaviour
 
         if (modeText != null)
             modeText.text = _modes[_currentModeIndex];
+
+        // TIME / SCORE ATTACK は難易度HARD固定のため、難易度ボタンを無効化する
+        bool diffLocked = selectedMode == "TIME ATTACK" || selectedMode == "SCORE ATTACK";
+        if (diffPrevButton != null)
+            diffPrevButton.interactable = !diffLocked;
+        if (diffNextButton != null)
+            diffNextButton.interactable = !diffLocked;
     }
 
     // ルール確認パネルの開閉
@@ -219,9 +227,23 @@ public class SelectManager : MonoBehaviour
 
         if (miniGameButton != null)
         {
+            Text label = miniGameButton.GetComponentInChildren<Text>();
+            if (label != null)
+            {
+                label.text = "準備中です";
+                StartCoroutine(RevertMiniGameLabel(label));
+            }
             miniGameButton.transform.DOKill();
             miniGameButton.transform.DOShakePosition(0.2f, new Vector3(10f, 0, 0), 20, 90, false, true);
         }
+    }
+
+    // ミニゲームボタンの表示を2秒後に「ミニゲーム」へ戻す
+    private IEnumerator RevertMiniGameLabel(Text label)
+    {
+        yield return new WaitForSecondsRealtime(2f);
+        if (label != null)
+            label.text = "ミニゲーム";
     }
 
     // タイトルへ戻るボタン

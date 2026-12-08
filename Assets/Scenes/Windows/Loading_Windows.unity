@@ -525,7 +525,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_Font: {fileID: 12800000, guid: e2e3b81f0d9fb847ba9ef4f8331efb36, type: 3}
     m_FontSize: 30
     m_FontStyle: 0
     m_BestFit: 0
@@ -599,7 +599,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f29422114ff96514a890885d43f827b0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LoadingScreenManager
-  loadingCanvasParent: {fileID: 1100470056}
   canvasGroup: {fileID: 1100470059}
   progressBar: {fileID: 80173179}
   progressText: {fileID: 1045027782}

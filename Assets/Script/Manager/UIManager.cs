@@ -253,7 +253,7 @@ public class UIManager : MonoBehaviour
 
         if (popupBonusText != null)
         {
-            popupBonusText.text = $"BONUS: {bonusPercent}%";
+            popupBonusText.text = $"BONUS ×{bonusPercent / 100.0:F1}";
         }
 
         if (popupScoreText != null)
