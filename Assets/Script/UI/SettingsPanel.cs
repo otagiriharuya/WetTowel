@@ -1,17 +1,13 @@
 using UnityEngine;
 using UnityEngine.UI;
-using System.Collections.Generic;
 
 // タイトル画面の設定パネル。UIは実行時に作る（シーン変更なし）。
-// 音量は AudioManager、感度は DraggableItem、画面は Screen、チュートリアルは PlayerPrefs が持つ。
+// 音量は AudioManager、感度は GameCursor、チュートリアルは PlayerPrefs が持つ。
 public class SettingsPanel : MonoBehaviour
 {
     private const string KeyBgm = "Setting_BgmVolume";
     private const string KeySe = "Setting_SeVolume";
     private const string KeySensitivity = "Setting_DragSensitivity";
-    private const string KeyFullscreen = "Setting_Fullscreen";
-    private const string KeyResW = "Setting_ResolutionW";
-    private const string KeyResH = "Setting_ResolutionH";
 
     private GameObject _root;
     private Font _font;
@@ -26,12 +22,7 @@ public class SettingsPanel : MonoBehaviour
     private Text _seValue;
     private Slider _sensSlider;
     private Text _sensValue;
-    private Text _screenButtonText;
-    private Text _resValue;
     private Text _tutorialButtonText;
-
-    private List<Vector2Int> _resolutions = new List<Vector2Int>();
-    private int _resIndex = -1;
 
     // TitleManager から呼ぶ。font は設定ボタンのラベルの書体（M PLUS Rounded 1c）。
     public void Setup(Font font)
@@ -67,12 +58,10 @@ public class SettingsPanel : MonoBehaviour
         _seSlider.SetValueWithoutNotify(se * 100f);
         _seValue.text = Mathf.RoundToInt(se * 100f) + "%";
 
-        float sens = DraggableItem.DragSensitivity;
+        float sens = GameCursor.Sensitivity;
         _sensSlider.SetValueWithoutNotify(sens);
         _sensValue.text = "×" + sens.ToString("F1");
 
-        _screenButtonText.text = Screen.fullScreen ? "フルスクリーン" : "ウィンドウ";
-        RefreshResolutionList();
         RefreshTutorialButton();
     }
 
@@ -80,26 +69,6 @@ public class SettingsPanel : MonoBehaviour
     {
         bool willShow = PlayerPrefs.GetInt(GameTutorial.TutorialDoneKey, 0) == 0;
         _tutorialButtonText.text = willShow ? "次回表示する" : "表示しない";
-    }
-
-    private void RefreshResolutionList()
-    {
-        _resolutions.Clear();
-        foreach (Resolution r in Screen.resolutions)
-        {
-            if (r.width * 9 != r.height * 16)
-                continue;
-            Vector2Int v = new Vector2Int(r.width, r.height);
-            if (!_resolutions.Contains(v))
-                _resolutions.Add(v);
-        }
-        _resolutions.Sort((a, b) => a.x.CompareTo(b.x));
-        if (_resolutions.Count == 0)
-            _resolutions.Add(new Vector2Int(Screen.width, Screen.height));
-        _resIndex = _resolutions.FindIndex(v => v.x == Screen.width && v.y == Screen.height);
-        if (_resIndex < 0)
-            _resIndex = _resolutions.Count - 1;
-        _resValue.text = _resolutions[_resIndex].x + "×" + _resolutions[_resIndex].y;
     }
 
     private void BuildUI()
@@ -133,7 +102,7 @@ public class SettingsPanel : MonoBehaviour
         MakeLabel(parent, "Title", "設定", 0f, 20f, 1400f, 80f, 56, TextAnchor.MiddleCenter, _ink, true);
 
         float rowY = 120f;
-        float rowH = 100f;
+        float rowH = 150f;
 
         // BGM音量
         MakeLabel(parent, "BgmLabel", "BGM音量", 60f, rowY, 420f, 64f, 40, TextAnchor.MiddleLeft, _navy, true);
@@ -165,7 +134,7 @@ public class SettingsPanel : MonoBehaviour
         _sensSlider.onValueChanged.AddListener(v =>
         {
             float s = Mathf.Round(v * 10f) / 10f;
-            DraggableItem.DragSensitivity = s;
+            GameCursor.Sensitivity = s;
             PlayerPrefs.SetFloat(KeySensitivity, s);
             PlayerPrefs.Save();
             _sensValue.text = "×" + s.ToString("F1");
@@ -173,29 +142,6 @@ public class SettingsPanel : MonoBehaviour
                 _sensSlider.SetValueWithoutNotify(s);
         });
         _sensValue = MakeLabel(parent, "SensValue", "×1.0", 1170f, rowY, 170f, 64f, 40, TextAnchor.MiddleLeft, _ink, false);
-
-        // 画面
-        rowY += rowH;
-        MakeLabel(parent, "ScreenLabel", "画面", 60f, rowY, 420f, 64f, 40, TextAnchor.MiddleLeft, _navy, true);
-        Button screenButton = MakeButton(parent, "SettingsScreenButton", "ウィンドウ", 520f, rowY, 620f, 64f, 36);
-        _screenButtonText = screenButton.GetComponentInChildren<Text>();
-        screenButton.onClick.AddListener(() =>
-        {
-            bool full = !Screen.fullScreen;
-            Screen.SetResolution(Screen.width, Screen.height, full);
-            PlayerPrefs.SetInt(KeyFullscreen, full ? 1 : 0);
-            PlayerPrefs.Save();
-            Refresh();
-        });
-
-        // 解像度
-        rowY += rowH;
-        MakeLabel(parent, "ResLabel", "解像度", 60f, rowY, 420f, 64f, 40, TextAnchor.MiddleLeft, _navy, true);
-        Button resPrev = MakeButton(parent, "SettingsResPrevButton", "<", 520f, rowY, 90f, 64f, 40);
-        resPrev.onClick.AddListener(() => CycleResolution(-1));
-        _resValue = MakeLabel(parent, "ResValue", "1920×1080", 630f, rowY, 420f, 64f, 40, TextAnchor.MiddleCenter, _ink, false);
-        Button resNext = MakeButton(parent, "SettingsResNextButton", ">", 1070f, rowY, 90f, 64f, 40);
-        resNext.onClick.AddListener(() => CycleResolution(1));
 
         // チュートリアル
         rowY += rowH;
@@ -213,19 +159,6 @@ public class SettingsPanel : MonoBehaviour
         // 閉じる
         Button closeButton = MakeButton(parent, "SettingsCloseButton", "閉じる", 450f, 800f, 500f, 70f, 36);
         closeButton.onClick.AddListener(Close);
-    }
-
-    private void CycleResolution(int dir)
-    {
-        if (_resolutions.Count == 0)
-            return;
-        _resIndex = (_resIndex + dir + _resolutions.Count) % _resolutions.Count;
-        Vector2Int r = _resolutions[_resIndex];
-        Screen.SetResolution(r.x, r.y, Screen.fullScreen);
-        PlayerPrefs.SetInt(KeyResW, r.x);
-        PlayerPrefs.SetInt(KeyResH, r.y);
-        PlayerPrefs.Save();
-        _resValue.text = r.x + "×" + r.y;
     }
 
     private Sprite WhiteSprite

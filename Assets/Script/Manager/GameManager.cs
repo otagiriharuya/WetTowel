@@ -100,6 +100,7 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
+        GameCursor.EnsureCreated(); // ゲーム内カーソルを表示する（OSカーソルは隠れる）
         StartGame(); // シーン開始と同時に自動でゲームスタート
     }
 

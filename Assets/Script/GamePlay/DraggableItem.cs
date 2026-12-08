@@ -1,21 +1,16 @@
 using UnityEngine;
-using UnityEngine.EventSystems;
 using System.Collections.Generic;
 using DG.Tweening;
 
-public class DraggableItem : MonoBehaviour, IPointerDownHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
+public class DraggableItem : MonoBehaviour
 {
     [SerializeField] private float returnDuration = 0.25f; // 元の位置またはストックへ戻る時間
     [SerializeField] private float dropDetectRadius = 0.5f; // ドロップ先を検知する半径
 
     [SerializeField] private bool showDebugLog = true; // デバッグログの表示切り替え
 
-    // ドラッグの追従速度（設定で変更）。1 = 今まで通りポインタに1:1で追従する。
-    public static float DragSensitivity = 1f;
-
     private Vector3 _dragOffset; // タッチ位置とオブジェクト中心の位置ズレ
     private Vector3 _startPosition; // ドラッグ開始時の初期位置
-    private Vector3 _lastMouseWorldPos; // 前回のドラッグ時のポインタのワールド位置
     private Vector3 _stockSpawnPosition; // 生成元のストック位置
     private DropTarget _currentMountedTarget; // 現在このおしぼりがセットされている機械枠
     private Camera _mainCamera;
@@ -25,7 +20,6 @@ public class DraggableItem : MonoBehaviour, IPointerDownHandler, IBeginDragHandl
 
     private void Awake()
     {
-        _lastMouseWorldPos = transform.position;
         _mainCamera = Camera.main;
         if (_mainCamera == null && showDebugLog)
             Debug.LogError($"[{gameObject.name}] Main Camera が見つかりません。Camera の Tag を 'MainCamera' に設定してください。");
@@ -38,14 +32,8 @@ public class DraggableItem : MonoBehaviour, IPointerDownHandler, IBeginDragHandl
         _stockSpawnPosition = stockPosition;
     }
 
-    // クリック/タップ時のイベント
-    public void OnPointerDown(PointerEventData eventData)
-    {
-        eventData.Use();
-    }
-
-    // ドラッグ開始処理
-    public void OnBeginDrag(PointerEventData eventData)
+    // ドラッグ開始処理（GameCursor から呼ぶ。worldPos はカーソルのワールド位置）
+    public void BeginDragAt(Vector3 worldPos)
     {
         // プレイ中以外はドラッグ操作を無効化
         if (GameManager.Instance != null && GameManager.Instance.CurrentState != GameState.Playing)
@@ -63,28 +51,22 @@ public class DraggableItem : MonoBehaviour, IPointerDownHandler, IBeginDragHandl
             _currentMountedTarget = null;
         }
 
-        // マウスのワールド位置を取得し、掴んだ瞬間にオブジェクトの中心をマウス位置に合わせる
-        Vector3 mouseWorldPos = GetMouseWorldPosition(eventData.position, eventData.pressEventCamera);
-        transform.position = mouseWorldPos; // おしぼりの中心をマウス位置にスナップ
+        // カーソルのワールド位置に、掴んだ瞬間にオブジェクトの中心を合わせる
+        transform.position = new Vector3(worldPos.x, worldPos.y, transform.position.z);
         _dragOffset = Vector3.zero;
-        _lastMouseWorldPos = mouseWorldPos;
 
         if (showDebugLog)
             Debug.Log($"<color=cyan>[ドラッグ開始]</color> {gameObject.name} | 開始位置: {_startPosition}");
     }
 
-    // ドラッグ中処理。ポインタの移動量 × 感度で動かす。
-    // 感度 1 の時は今まで通りポインタに1:1で追従する（掴んだ瞬間のスナップは変わらない）。
-    public void OnDrag(PointerEventData eventData)
+    // ドラッグ中処理。おしぼりはカーソルに1:1で追従する（感度はカーソル側でかける）。
+    public void DragTo(Vector3 worldPos)
     {
-        Vector3 currentMouseWorldPos = GetMouseWorldPosition(eventData.position, eventData.pressEventCamera);
-        Vector3 delta = currentMouseWorldPos - _lastMouseWorldPos;
-        transform.position += delta * DragSensitivity;
-        _lastMouseWorldPos = currentMouseWorldPos;
+        transform.position = new Vector3(worldPos.x, worldPos.y, transform.position.z) + _dragOffset;
     }
 
-    // ドラッグ終了処理
-    public void OnEndDrag(PointerEventData eventData)
+    // ドラッグ終了処理（GameCursor から呼ぶ）
+    public void EndDragAt()
     {
         if (showDebugLog)
             Debug.Log($"<color=yellow>【ドラッグ終了】</color> {gameObject.name} | 離した位置: {transform.position}");
@@ -224,20 +206,6 @@ public class DraggableItem : MonoBehaviour, IPointerDownHandler, IBeginDragHandl
                                }
                            });
         }
-    }
-
-    // 画面のスクリーン座標（ピクセル）をゲーム空間のワールド座標へ変換する処理
-    private Vector3 GetMouseWorldPosition(Vector2 screenPosition, Camera eventCamera)
-    {
-        if (_mainCamera == null)
-            return transform.position;
-
-        Camera cam = eventCamera != null ? eventCamera : _mainCamera;
-
-        // カメラの奥行き（Z軸）を考慮して2D空間上の位置を計算
-        Vector3 worldPos = cam.ScreenToWorldPoint(new Vector3(screenPosition.x, screenPosition.y, Mathf.Abs(cam.transform.position.z - transform.position.z)));
-        worldPos.z = transform.position.z; // Z軸を維持
-        return worldPos;
     }
 
     // 実行中のシーケンスを安全にキルする

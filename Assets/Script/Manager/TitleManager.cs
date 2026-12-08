@@ -17,6 +17,8 @@ public class TitleManager : MonoBehaviour
 
     private void Start()
     {
+        GameCursor.DestroyCursor(); // ゲーム内カーソルを消してOSカーソルに戻す
+
         // タイトル画面の BGM を流す
         AudioManager.Instance?.PlayTitleBgm();
 
@@ -66,13 +68,26 @@ public class TitleManager : MonoBehaviour
 
         Button settingsButton = Instantiate(tutorialButton, tutorialButton.transform.parent);
         settingsButton.name = "SettingsButton";
+        // 遊び方ボタンの直後に置く。Canvas の末尾に置くと遊び方パネルより前に出てしまうため。
+        settingsButton.transform.SetSiblingIndex(tutorialButton.transform.GetSiblingIndex() + 1);
         settingsButton.onClick.RemoveAllListeners();
         RectTransform srt = settingsButton.GetComponent<RectTransform>();
         if (srt != null)
-            srt.anchoredPosition = new Vector2(0f, -400f);
+        {
+            // 終了ボタン（EndButton）が (0,-400) にあるため、設定ボタンは左上に小さく置く。
+            // 以前は (0,-400) に置いて終了ボタンを完全に覆い、終了できなくなっていた。
+            srt.anchorMin = new Vector2(0f, 1f);
+            srt.anchorMax = new Vector2(0f, 1f);
+            srt.pivot = new Vector2(0f, 1f);
+            srt.anchoredPosition = new Vector2(30f, -30f);
+            srt.sizeDelta = new Vector2(220f, 80f);
+        }
         Text label = settingsButton.GetComponentInChildren<Text>();
         if (label != null)
+        {
             label.text = "\u8a2d\u5b9a"; // Shift-JIS ファイルのため日本語はエスケープする（UTF-8 誤読で文字化けするため）
+            label.fontSize = 32;
+        }
 
         // 設定パネルは Canvas 直下に実行時に作る（SettingsPanel が UI を組み立てる）
         Canvas canvas = GetComponentInParent<Canvas>();
@@ -80,6 +95,9 @@ public class TitleManager : MonoBehaviour
             return;
         GameObject panelGo = new GameObject("SettingsPanel", typeof(SettingsPanel));
         panelGo.transform.SetParent(canvas.transform, false);
+        // 遊び方パネルの直前に置く（HowTo表示時に設定UIが前に出ないように）。
+        if (tutorialPanel != null)
+            panelGo.transform.SetSiblingIndex(tutorialPanel.transform.GetSiblingIndex());
         SettingsPanel settingsPanel = panelGo.GetComponent<SettingsPanel>();
         Font font = label != null ? label.font : null;
         settingsPanel.Setup(font);

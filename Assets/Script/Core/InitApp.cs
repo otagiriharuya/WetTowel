@@ -21,8 +21,8 @@ public class InitApp : MonoBehaviour
     private void Awake()
     {
         Application.targetFrameRate = targetFrameRate;
-        // 設定で保存されたドラッグ感度を読み込む（未保存時は 1）
-        DraggableItem.DragSensitivity = PlayerPrefs.GetFloat("Setting_DragSensitivity", 1f);
+        // 設定で保存されたドラッグ感度を読み込む（未保存時は 1）。画面設定はなし。
+        GameCursor.LoadSensitivity();
         ApplyPlatformSettings(); // 解像度・画面向きの設定
     }
 
@@ -35,10 +35,7 @@ public class InitApp : MonoBehaviour
     private void ApplyPlatformSettings()
     {
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
-        int savedW = PlayerPrefs.GetInt("Setting_ResolutionW", windowsWidth);
-        int savedH = PlayerPrefs.GetInt("Setting_ResolutionH", windowsHeight);
-        bool savedFull = PlayerPrefs.GetInt("Setting_Fullscreen", isWinFullScreen ? 1 : 0) == 1;
-        Screen.SetResolution(savedW, savedH, savedFull);
+        Screen.SetResolution(windowsWidth, windowsHeight, isWinFullScreen);
         if (showDebugLog)
             Debug.Log($"<color=cyan>【初期化】</color> Windows向け解像度を適用 ({windowsWidth}x{windowsHeight})");
 
@@ -48,10 +45,7 @@ public class InitApp : MonoBehaviour
         if (showDebugLog)
             Debug.Log($"<color=cyan>【初期化】</color> モバイル向け解像度を適用 ({androidWidth}x{androidHeight})");
 #else
-        int savedW2 = PlayerPrefs.GetInt("Setting_ResolutionW", windowsWidth);
-        int savedH2 = PlayerPrefs.GetInt("Setting_ResolutionH", windowsHeight);
-        bool savedFull2 = PlayerPrefs.GetInt("Setting_Fullscreen", isWinFullScreen ? 1 : 0) == 1;
-        Screen.SetResolution(savedW2, savedH2, savedFull2);
+        Screen.SetResolution(windowsWidth, windowsHeight, isWinFullScreen);
 #endif
     }
 
