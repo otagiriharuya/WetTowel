@@ -44,6 +44,9 @@ public class TitleManager : MonoBehaviour
             closeTutorialButton.onClick.AddListener(OnCloseTutorialButtonClicked);
         }
 
+        // 設定ボタン（遊び方ボタンを複製して下に置く）と設定パネルを作る
+        SetupSettingsButton();
+
         // タイトルロゴの登場演出（DOTween）
         if (titleLogoTransform != null)
         {
@@ -53,6 +56,34 @@ public class TitleManager : MonoBehaviour
 
         if (showDebugLog)
             Debug.Log("<color=cyan>【タイトル画面】</color> 初期化が完了しました。");
+    }
+
+    // 設定ボタンは遊び方ボタンの見た目をそのまま複製する。シーン変更はしない。
+    private void SetupSettingsButton()
+    {
+        if (tutorialButton == null)
+            return;
+
+        Button settingsButton = Instantiate(tutorialButton, tutorialButton.transform.parent);
+        settingsButton.name = "SettingsButton";
+        settingsButton.onClick.RemoveAllListeners();
+        RectTransform srt = settingsButton.GetComponent<RectTransform>();
+        if (srt != null)
+            srt.anchoredPosition = new Vector2(0f, -400f);
+        Text label = settingsButton.GetComponentInChildren<Text>();
+        if (label != null)
+            label.text = "\u8a2d\u5b9a"; // Shift-JIS ファイルのため日本語はエスケープする（UTF-8 誤読で文字化けするため）
+
+        // 設定パネルは Canvas 直下に実行時に作る（SettingsPanel が UI を組み立てる）
+        Canvas canvas = GetComponentInParent<Canvas>();
+        if (canvas == null)
+            return;
+        GameObject panelGo = new GameObject("SettingsPanel", typeof(SettingsPanel));
+        panelGo.transform.SetParent(canvas.transform, false);
+        SettingsPanel settingsPanel = panelGo.GetComponent<SettingsPanel>();
+        Font font = label != null ? label.font : null;
+        settingsPanel.Setup(font);
+        settingsButton.onClick.AddListener(settingsPanel.Open);
     }
 
     private void OnStartButtonClicked()

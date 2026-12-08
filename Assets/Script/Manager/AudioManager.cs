@@ -45,6 +45,29 @@ public class AudioManager : MonoBehaviour
     // BGMが読み込めているかどうか
     public bool IsBgmClipLoaded => _bgmClips.Count > 0;
 
+    // 現在の音量（0〜1）。設定パネルがスライダーの初期値に使う。
+    public float BgmVolume => bgmVolume;
+    public float SeVolume => seVolume;
+
+    // 音量を変更して保存する。設定パネルから呼ぶ。
+    public void SetBgmVolume(float v)
+    {
+        bgmVolume = Mathf.Clamp01(v);
+        if (_bgmSource != null)
+            _bgmSource.volume = bgmVolume;
+        PlayerPrefs.SetFloat("Setting_BgmVolume", bgmVolume);
+        PlayerPrefs.Save();
+    }
+
+    public void SetSeVolume(float v)
+    {
+        seVolume = Mathf.Clamp01(v);
+        if (_seSource != null)
+            _seSource.volume = seVolume;
+        PlayerPrefs.SetFloat("Setting_SeVolume", seVolume);
+        PlayerPrefs.Save();
+    }
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -64,6 +87,12 @@ public class AudioManager : MonoBehaviour
         _seSource = gameObject.AddComponent<AudioSource>();
         _seSource.loop = false;
         _seSource.playOnAwake = false;
+        _seSource.volume = seVolume;
+
+        // 保存された音量を読み込む（未保存時は Inspector の初期値のまま）
+        bgmVolume = PlayerPrefs.GetFloat("Setting_BgmVolume", bgmVolume);
+        seVolume = PlayerPrefs.GetFloat("Setting_SeVolume", seVolume);
+        _bgmSource.volume = bgmVolume;
         _seSource.volume = seVolume;
 
         // BGMのAudioClipをResourcesから読み込む
