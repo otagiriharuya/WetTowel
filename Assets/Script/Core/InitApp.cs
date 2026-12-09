@@ -36,9 +36,9 @@ public class InitApp : MonoBehaviour
     private void ApplyPlatformSettings()
     {
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
-        Screen.SetResolution(windowsWidth, windowsHeight, isWinFullScreen);
+        FitResolutionToDisplay();
         if (showDebugLog)
-            Debug.Log($"<color=cyan>【初期化】</color> Windows向け解像度を適用 ({windowsWidth}x{windowsHeight})");
+            Debug.Log($"<color=cyan>【初期化】</color> Windows向け解像度を適用");
 
 #elif UNITY_ANDROID || UNITY_IOS
         Screen.orientation = ScreenOrientation.Portrait;
@@ -46,8 +46,39 @@ public class InitApp : MonoBehaviour
         if (showDebugLog)
             Debug.Log($"<color=cyan>【初期化】</color> モバイル向け解像度を適用 ({androidWidth}x{androidHeight})");
 #else
-        Screen.SetResolution(windowsWidth, windowsHeight, isWinFullScreen);
+        FitResolutionToDisplay();
 #endif
+    }
+
+    // プレイヤーの画面サイズに合わせる。比率は設計解像度（1920x1080 = 16:9）を保つ。
+    // 画面が 16:9 でない時は、その中に収まる最大の 16:9 にする。
+    private void FitResolutionToDisplay()
+    {
+        int displayW = Display.main.systemWidth;
+        int displayH = Display.main.systemHeight;
+        if (displayW <= 0 || displayH <= 0)
+        {
+            displayW = windowsWidth;
+            displayH = windowsHeight;
+        }
+        float targetAspect = (float)windowsWidth / windowsHeight;
+        float displayAspect = (float)displayW / displayH;
+        int w, h;
+        if (displayAspect >= targetAspect)
+        {
+            h = displayH;
+            w = Mathf.RoundToInt(h * targetAspect);
+        }
+        else
+        {
+            w = displayW;
+            h = Mathf.RoundToInt(w / targetAspect);
+        }
+        if (showDebugLog)
+            Debug.Log($"<color=cyan>【初期化】</color> 画面 {displayW}x{displayH} に合わせる ({w}x{h})");
+        Screen.SetResolution(w, h, isWinFullScreen);
+        if (showDebugLog)
+            Debug.Log($"<color=cyan>【初期化】</color> 解像度を適用 ({w}x{h})");
     }
 
     // プラットフォームに応じた初期シーンをロード

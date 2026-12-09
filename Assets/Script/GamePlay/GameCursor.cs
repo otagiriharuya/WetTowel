@@ -120,7 +120,9 @@ public class GameCursor : MonoBehaviour
         Instance = go.GetComponent<GameCursor>();
         Instance.BuildUI();
         Cursor.visible = false;
-        Instance._screenPos = MousePosition();
+        // 起動直後の Mouse 位置は (0,0) のことがある（最初のイベント前）。
+        // そのまま使うと OS カーソルが画面の隅に飛ぶため、中央から始める。
+        Instance._screenPos = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
         Instance.UpdateImagePosition();
     }
 
