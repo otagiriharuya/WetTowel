@@ -1,8 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// タイトル画面の設定パネル。UIは実行時に作る（シーン変更なし）。
-// 音量は AudioManager、感度は GameCursor、チュートリアルは PlayerPrefs が持つ。
 public class SettingsPanel : MonoBehaviour
 {
     private const string KeyBgm = "Setting_BgmVolume";
@@ -24,7 +22,7 @@ public class SettingsPanel : MonoBehaviour
     private Text _sensValue;
     private Text _tutorialButtonText;
 
-    // TitleManager から呼ぶ。font は設定ボタンのラベルの書体（M PLUS Rounded 1c）。
+    // TitleManager から呼ぶ
     public void Setup(Font font)
     {
         if (_root != null)
@@ -73,7 +71,7 @@ public class SettingsPanel : MonoBehaviour
 
     private void BuildUI()
     {
-        // 暗い背景（後ろのタイトルボタンへの誤タップを防ぐ）
+        // 暗い背景
         _root = new GameObject("PanelRoot", typeof(RectTransform), typeof(Image));
         _root.transform.SetParent(transform, false);
         RectTransform rootRt = _root.GetComponent<RectTransform>();
@@ -85,7 +83,7 @@ public class SettingsPanel : MonoBehaviour
         dim.sprite = WhiteSprite;
         dim.color = new Color(0f, 0f, 0f, 0.4f);
 
-        // 白いパネル（中央 1400×820）
+        // 白いパネル
         GameObject panel = new GameObject("Panel", typeof(RectTransform), typeof(Image));
         panel.transform.SetParent(_root.transform, false);
         RectTransform panelRt = panel.GetComponent<RectTransform>();

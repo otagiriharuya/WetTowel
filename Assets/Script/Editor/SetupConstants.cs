@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// WetTowelセットアップ用の共通定数（パス・シーン一覧・配色）。
-// Round5の配色はRound6のボタン再配色でも使うため、ラウンド固有ではなく共有にする。
 internal static class SetupConstants
 {
     internal const string WhiteSquarePath = "Assets/Image/white_square.png";
@@ -22,8 +20,6 @@ internal static class SetupConstants
     internal static readonly HashSet<string> SlotObjectNames = new HashSet<string>
         { "WarmerSlot", "WarmerSlot (1)", "CoolerSlot", "CoolerSlot (1)", "TrashCan", "WetTowelSpawner" };
 
-    // ---- Round5: 見た目改善 ----
-    // 配色（和風の店）：藍＋生成り＋暖かい赤。タイトル・セレクト・ゲーム・リザルトで統一する。
     internal static readonly Color PaletteIndigo = new Color(0.18f, 0.29f, 0.42f, 1f);
     internal static readonly Color PaletteCream = new Color(0.97f, 0.94f, 0.85f, 1f);
     internal static readonly Color PaletteLogoCream = new Color(0.98f, 0.95f, 0.88f, 1f);

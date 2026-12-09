@@ -3,7 +3,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// 複数のラウンドで使う共通ヘルパー（シーン内検索・UI生成・スプライト読込）。
 internal static class SetupHelpers
 {
     internal static void SetSpriteImport(string path, int pixelsPerUnit)
@@ -61,8 +60,6 @@ internal static class SetupHelpers
         }
         return false;
     }
-
-    // ---- ヘルパー ----
 
     // 非アクティブなオブジェクトも含めてシーン内を名前で探す
     internal static GameObject FindInScene(Scene scene, string name)

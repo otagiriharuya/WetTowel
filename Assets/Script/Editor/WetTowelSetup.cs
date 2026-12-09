@@ -5,9 +5,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// 初回セットアップ（WetTowel/Setup Completion）と参照検証。
-// スプライトのSprite化・プレハブの張り直し、遊び方・ルールパネルのページ式化、
-// ゲーム画面へのチュートリアル・「？」ボタン・操作ヒントバーの追加を行う。
 public static class WetTowelSetup
 {
     [MenuItem("WetTowel/Setup Completion")]
@@ -65,9 +62,7 @@ public static class WetTowelSetup
             ? "[Verify] 問題なし: 全シーンのSpriteRendererにスプライトが設定されています。"
             : $"[Verify] 問題 {problems} 件が残っています。");
     }
-
-    // ---- スプライトのインポート設定 ----
-
+    
     private static void ImportSpritesAsSprite()
     {
         foreach (string path in new[] { SetupConstants.WhiteSquarePath, SetupConstants.WetTowelPath, SetupConstants.CustomerPath })
@@ -86,11 +81,8 @@ public static class WetTowelSetup
         }
     }
 
-    // ---- プレハブのスプライト張り直し ----
-
     private static void FixPrefabs(Sprite wetTowel, Sprite customer)
     {
-        // Customer.prefab: MainUnit の SpriteRenderer
         GameObject customerRoot = PrefabUtility.LoadPrefabContents(SetupConstants.CustomerPrefabPath);
         SpriteRenderer customerSr = customerRoot.transform.Find("MainUnit")?.GetComponent<SpriteRenderer>();
         if (customerSr != null)
@@ -105,7 +97,6 @@ public static class WetTowelSetup
         PrefabUtility.SaveAsPrefabAsset(customerRoot, SetupConstants.CustomerPrefabPath);
         PrefabUtility.UnloadPrefabContents(customerRoot);
 
-        // WetTowel.prefab: 2つのSpriteRenderer（影層・本体層）両方に同じスプライト
         GameObject towelRoot = PrefabUtility.LoadPrefabContents(SetupConstants.WetTowelPrefabPath);
         SpriteRenderer[] towelSrs = towelRoot.GetComponentsInChildren<SpriteRenderer>(true);
         foreach (SpriteRenderer sr in towelSrs)
@@ -115,17 +106,13 @@ public static class WetTowelSetup
         PrefabUtility.UnloadPrefabContents(towelRoot);
     }
 
-    // ---- 「遊び方」「ルール」パネル ----
-
     private static void SetupHowToPanel(string scenePath, string panelName, HowToPlayPanel.PanelKind kind)
     {
         Scene scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
-        // Steam向けはWindows版のみ。モバイル版シーンは触らない。
+        
         if (scenePath.Contains("/Mobile/"))
             return;
-        // GameObject.Find は非アクティブなオブジェクトを見つけられない。
-        // TutorialPanel / RulePanel は m_IsActive: 0 で保存されているため、
-        // シーンのルートから再帰的に探す。
+
         GameObject panel = SetupHelpers.FindInScene(scene, panelName);
         if (panel == null)
         {
@@ -133,15 +120,8 @@ public static class WetTowelSetup
             return;
         }
 
-        // パネルはCanvasの最前面に置く（タイトルのロゴやボタンが
-        // 暗転の上に透けて見えるのを防ぐ）。再実行時も毎回適用する。
         panel.transform.SetAsLastSibling();
 
-        // 白パネル（子Image、1500x800）を縦に広げる。1500x800のままだと
-        // 背後のタイトルロゴの上部と「辞める」ボタンの下部がパネルの
-        // 上下からはみ出して白く透けて見える。1500x1000にすると
-        // ロゴ上端（画面y≈90）とボタン下端（画面y≈1015）が隠れる。
-        // 再実行時も含めて毎回適用する。
         Transform imgTr = panel.transform.Find("Image");
         RectTransform imgRt = imgTr != null ? imgTr.GetComponent<RectTransform>() : null;
         if (imgRt != null && imgRt.sizeDelta.y < 1000f)
@@ -150,12 +130,6 @@ public static class WetTowelSetup
             Debug.Log($"[WetTowel] {scenePath}: {panelName} の白パネルを1500x1000に広げました。");
         }
 
-        // 既にセットアップ済みなら二重追加しない（再実行時の冪等性）。
-        // ただし上の白パネル拡大などの修正は保存する（保存しないと
-        // インメモリだけの変更になってビルドに反映されない）。
-        // ボタンの配置修正と表示内容の種類（Flow / Rules）の割り当ても
-        // 早期returnの前に毎回適用する。既存パネルはこの時点で
-        // HowToPlayPanelを持っているため、ここで直さないと反映されない。
         if (panel.GetComponent<HowToPlayPanel>() != null)
         {
             FixHowToPanelButtons(panel, imgTr);
@@ -169,7 +143,6 @@ public static class WetTowelSetup
             return;
         }
 
-        // 既存のプレースホルダーTextを探す
         Text bodyText = null;
         foreach (Text t in panel.GetComponentsInChildren<Text>(true))
         {
@@ -192,10 +165,6 @@ public static class WetTowelSetup
 
         Font font = bodyText.font;
 
-        // ページ送りボタンとページ表示は白パネル（Image）の子にする。
-        // 以前は全画面のTutorialPanel直下に置いていたため、画面の隅に
-        // 離れて置かれ、白パネルの外にはみ出していた。
-        // 白パネル内なら下部の左右・中央に固定サイズで収まる。
         Transform buttonParent = imgTr != null ? imgTr : panel.transform;
         Button prev = SetupHelpers.CreateTextButton(buttonParent, "PrevPageButton", "◀ 前へ", font, new Color(0.85f, 0.85f, 0.85f));
         Button next = SetupHelpers.CreateTextButton(buttonParent, "NextPageButton", "次へ ▶", font, new Color(0.85f, 0.85f, 0.85f));
@@ -221,15 +190,6 @@ public static class WetTowelSetup
         Debug.Log($"[WetTowel] {scenePath}: {panelName} をページ式の遊び方パネルにしました。");
     }
 
-    // ページ送りボタンとページ表示を白パネル内の固定サイズ・固定位置に直す。
-    // 原因: 以前はボタンが全画面（1920x1080）のTutorialPanel/RulePanel直下に
-    // 置かれていた。RectTransform自体は170x60の固定サイズだったが、
-    // 位置が画面の隅（x=96/-96, y=40）で白パネル（1500x1000）の外に
-    // はみ出し、画面幅いっぱいに離れて置かれたうえ、UISpriteの角丸が
-    // Simple描画で横に引き延ばされて楕円形に見えていた。
-    // 修正: 白パネル（Image）の子にし、白パネル下部の左右・中央に
-    // anchorMin==anchorMaxの固定アンカーで置く。サイズは文字に合った
-    // 120x48（ページ表示は120x40）にする。既存ボタンにも再実行時に適用する。
     private static void FixHowToPanelButtons(GameObject panel, Transform imgTr)
     {
         if (imgTr == null)
@@ -262,8 +222,6 @@ public static class WetTowelSetup
             SetupHelpers.SetAnchored(labelTr.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                 new Vector2(0f, 40f), new Vector2(120, 40));
         }
-        // 角丸スプライトをSimple描画のまま横長にすると角まで引き延ばされるため、
-        // Sliced描画にして角の形を保つ。
         foreach (Transform btnTr in new[] { prevTr, nextTr })
         {
             if (btnTr == null) continue;
@@ -274,16 +232,13 @@ public static class WetTowelSetup
         Debug.Log($"[WetTowel] {panel.name}: ページ送りボタンを白パネル内に固定サイズ（120x48）で配置しました。");
     }
 
-    // ---- ゲーム画面 ----
-
     private static void SetupGameScene(string scenePath, Sprite whiteSquare)
     {
         Scene scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
-        // Steam向けはWindows版のみ。モバイル版シーンは触らない。
+        
         if (scenePath.Contains("/Mobile/"))
             return;
 
-        // 欠けていた枠類スプライトの張り直し
         foreach (SpriteRenderer sr in Object.FindObjectsOfType<SpriteRenderer>(true))
         {
             if (sr.sprite == null && SetupConstants.SlotObjectNames.Contains(sr.gameObject.name))
@@ -293,7 +248,6 @@ public static class WetTowelSetup
             }
         }
 
-        // ComboTextのtypo修正
         foreach (Text t in Object.FindObjectsOfType<Text>(true))
         {
             if (t.text.Contains("Conbo"))
@@ -356,17 +310,12 @@ public static class WetTowelSetup
             Image dim = overlay.GetComponent<Image>();
             dim.color = new Color(0f, 0f, 0f, 0.6f);
 
-            // 下部の説明パネル。画面下にはみ出さないよう、ボックス下端が
-            // 画面下から40px上になる位置（中心y=170）に置く。
             GameObject box = new GameObject("TutorialBox", typeof(RectTransform), typeof(Image));
             box.transform.SetParent(overlay.transform, false);
             box.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.95f);
             SetupHelpers.SetAnchored(box.GetComponent<RectTransform>(), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                 new Vector2(0f, 170f), new Vector2(1100, 260));
 
-            // 説明文はボックス内に収める（ボタン分の下部70pxを空ける）。
-            // 以前の (0, 70) / (-32, -16) では文がボックスの上に
-            // はみ出していた。
             Text stepText = SetupHelpers.CreateLabel(box.transform, "StepText", "", font);
             stepText.color = Color.black;
             stepText.fontSize = 30;
@@ -399,26 +348,15 @@ public static class WetTowelSetup
             so.FindProperty("helpButton").objectReferenceValue = helpButton;
             so.ApplyModifiedProperties();
 
-            // 注意: overlay 自体を SetActive(false) で保存すると、シーン読込時に
-            // GameTutorial.Start() が一度も呼ばれず、初回チュートリアルも「？」ボタンも
-            // 動かない（コルーチンも開始されない）。overlay はアクティブなまま保存し、
-            // 見た目だけ（暗転ImageとTutorialBox）を隠しておく。表示/非表示は
-            // 実行時に GameTutorial.SetPanelVisible() が切り替える。
             overlay.GetComponent<Image>().enabled = false;
             box.SetActive(false);
             Debug.Log($"[WetTowel] {scenePath}: チュートリアルオーバーレイを追加しました。");
         }
 
-        // オーバーレイはCanvasの最前面に置く（HUDより手前に描くため）。
-        // 再実行時も含めて毎回適用する。
         Transform overlayTr = mainCanvas.transform.Find("TutorialOverlay");
         if (overlayTr != null)
             overlayTr.SetAsLastSibling();
 
-        // チュートリアルボックスのレイアウト修正（再実行時も適用）。
-        // 既存シーンのボックスは作成時の古い配置（中心y=120、説明文が
-        // ボックス上にはみ出し、ボタンが画面下で切れる）のままなので、
-        // ここで新しい配置に直す。
         if (overlayTr != null)
         {
             Transform boxTr = overlayTr.Find("TutorialBox");

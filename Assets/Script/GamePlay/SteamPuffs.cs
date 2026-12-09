@@ -1,7 +1,6 @@
 using UnityEngine;
 using DG.Tweening;
 
-// 保温庫の湯気：子スプライトをループで上昇＋フェードさせる（見た目だけ）
 public class SteamPuffs : MonoBehaviour
 {
     private void Start()
