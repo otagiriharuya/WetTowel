@@ -21,8 +21,9 @@ public class InitApp : MonoBehaviour
     private void Awake()
     {
         Application.targetFrameRate = targetFrameRate;
-        // 設定で保存されたドラッグ感度を読み込む（未保存時は 1）。画面設定はなし。
-        GameCursor.LoadSensitivity();
+        // 仮想マウスを起動時に作る（タイトル・セレクト・ゲームを通してずっと使う）。
+        // 感度もここで読み込む（未保存時は 1）。画面設定はなし。
+        GameCursor.EnsureCreated();
         ApplyPlatformSettings(); // 解像度・画面向きの設定
     }
 

@@ -17,7 +17,9 @@ public class TitleManager : MonoBehaviour
 
     private void Start()
     {
-        GameCursor.DestroyCursor(); // ゲーム内カーソルを消してOSカーソルに戻す
+        // 仮想マウスはタイトルでも使い続ける（消さない）。設定画面で感度を変えたら
+        // その場でカーソルの速さが変わるので、設定した感触をすぐ確かめられる。
+        GameCursor.EnsureCreated();
 
         // タイトル画面の BGM を流す
         AudioManager.Instance?.PlayTitleBgm();

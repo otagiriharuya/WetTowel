@@ -5,6 +5,11 @@ using UnityEngine.InputSystem;
 // ゲーム内のマウスカーソル。OSのカーソルを隠し、感度をかけた自前のカーソルを表示する。
 // 感度はドラッグ感度と同じ値（Setting_DragSensitivity）。おしぼりはこのカーソルに1:1で追従する
 // （カーソルとおしぼりがずれない。感度を変えるとカーソル自体の速さが変わる）。
+// アプリ全体（タイトル・セレクト・ゲーム）で使い続ける。設定画面で感度を変えたら
+// その場でカーソルの速さが変わるので、設定した感触をすぐ確かめられる。
+// OSカーソルは毎フレーム仮想カーソルの位置へワープさせる。こうしないと
+// EventSystem（ボタン・スライダー）がOSカーソル位置でクリック判定してしまい、
+// 感度が 1.0 でない時に押した場所と違うボタンが反応してしまう。
 // ドラッグの開始・継続・終了もここが担う（EventSystem のポインタ位置はOSカーソルのため、
 // 感度が 1.0 でない時は掴み判定がずれるので、カーソル位置で直接判定する）。
 public class GameCursor : MonoBehaviour
@@ -19,8 +24,8 @@ public class GameCursor : MonoBehaviour
 
     private Image _image;
     private RectTransform _imageRt;
+    private Canvas _canvas;          // 矢印の大きさを画面サイズに合わせるための Canvas
     private Vector2 _screenPos;      // 自前カーソルの画面位置（左下原点、ピクセル）
-    private Vector2 _lastMousePos;   // 前フレームのOSポインタ位置
     private DraggableItem _dragging;
     private WetTowelStockSpawner _spawner;
 
@@ -92,7 +97,6 @@ public class GameCursor : MonoBehaviour
         _screenPos = new Vector2(
             Mathf.Clamp(screenPos.x, 0f, Screen.width),
             Mathf.Clamp(screenPos.y, 0f, Screen.height));
-        _lastMousePos = MousePosition();
         UpdateImagePosition();
     }
 
@@ -128,7 +132,6 @@ public class GameCursor : MonoBehaviour
         Instance.BuildUI();
         Cursor.visible = false;
         Instance._screenPos = MousePosition();
-        Instance._lastMousePos = Instance._screenPos;
         Instance.UpdateImagePosition();
     }
 
@@ -148,6 +151,14 @@ public class GameCursor : MonoBehaviour
         Canvas canvas = gameObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 1000;
+        _canvas = canvas;
+        // 矢印の大きさを画面サイズに合わせる（ゲームのUIと同じ 1920×1080 基準）。
+        // これがないと画面が小さい時に矢印だけ大きく見え、大きい時に小さく見える。
+        CanvasScaler scaler = gameObject.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+        scaler.matchWidthOrHeight = 0.5f;
 
         Sprite arrow = Resources.Load<Sprite>("cursor_arrow");
         GameObject imgGo = new GameObject("CursorImage", typeof(RectTransform), typeof(Image));
@@ -164,10 +175,17 @@ public class GameCursor : MonoBehaviour
 
     private void Update()
     {
-        Vector2 mouse = MousePosition();
-        Vector2 delta = mouse - _lastMousePos;
-        _lastMousePos = mouse;
-        ApplyDelta(delta);
+        Mouse mouse = Mouse.current;
+        if (mouse != null)
+        {
+            // 移動量は Input System の delta（物理的な移動）で読む。
+            // 位置の差分で計算すると、下のワープ分まで移動量に入ってしまうため。
+            Vector2 delta = mouse.delta.ReadValue();
+            ApplyDelta(delta);
+            // OSカーソルを仮想カーソルの位置へワープさせる。
+            // これでボタン・スライダーなどのクリック判定が仮想カーソルの位置と一致する。
+            mouse.WarpCursorPosition(_screenPos);
+        }
 
         // ドラッグの開始・継続・終了（OSポインタのボタン状態で判定する）
         if (LeftPressedThisFrame())
@@ -180,7 +198,10 @@ public class GameCursor : MonoBehaviour
 
     private void TryBeginDrag()
     {
-        if (GameManager.Instance != null && GameManager.Instance.CurrentState != GameState.Playing)
+        // ゲームシーン以外（タイトル・セレクトなど）では掴まない
+        if (GameManager.Instance == null)
+            return;
+        if (GameManager.Instance.CurrentState != GameState.Playing)
             return;
         Vector3 wp = WorldPosition;
         Collider2D[] hits = Physics2D.OverlapPointAll(new Vector2(wp.x, wp.y));
@@ -235,9 +256,13 @@ public class GameCursor : MonoBehaviour
     {
         if (_imageRt == null)
             return;
+        // CanvasScaler があるため、位置は scaleFactor で割った座標系で置く。
+        float s = _canvas != null ? _canvas.scaleFactor : 1f;
+        if (s <= 0f)
+            s = 1f;
         _imageRt.anchoredPosition = new Vector2(
-            _screenPos.x - Screen.width * 0.5f,
-            _screenPos.y - Screen.height * 0.5f);
+            (_screenPos.x - Screen.width * 0.5f) / s,
+            (_screenPos.y - Screen.height * 0.5f) / s);
     }
 
     private void OnDestroy()
