@@ -165,6 +165,13 @@ public class GameCursor : MonoBehaviour
 
     private void Update()
     {
+        // Esc キーでアプリを終了する（全シーン共通。設定パネルが開いていても終了する）
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            QuitApplication();
+            return;
+        }
+
         Mouse mouse = Mouse.current;
         if (mouse != null)
         {
@@ -236,6 +243,31 @@ public class GameCursor : MonoBehaviour
             _spawner.NotifyDragEnded();
             _spawner = null;
         }
+    }
+
+    // ドラッグ中のタオルを、提供せずに元の場所へ戻す（ポーズ時に呼ぶ）
+    public void CancelDrag()
+    {
+        if (_dragging != null)
+        {
+            _dragging.CancelDrag();
+            _dragging = null;
+        }
+        if (_spawner != null)
+        {
+            _spawner.NotifyDragEnded();
+            _spawner = null;
+        }
+    }
+
+    // アプリ終了（エディタでは再生停止、ビルドではアプリ終了）
+    private static void QuitApplication()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     private void UpdateImagePosition()

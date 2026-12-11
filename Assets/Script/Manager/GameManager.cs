@@ -1,5 +1,4 @@
 ﻿using UnityEngine;
-using UnityEngine.InputSystem;
 using System;
 
 // ゲームの状態定義
@@ -7,6 +6,7 @@ public enum GameState
 {
     Ready, // 開始前
     Playing, // プレイ中
+    Paused, // 一時停止中
     GameOver, // ゲームオーバー
     GameClear // クリア
 }
@@ -130,12 +130,6 @@ public class GameManager : MonoBehaviour
                 EndGame(false);
             }
         }
-
-        // Escキーでゲームを終わらせる
-        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-        {
-            ExitGame();
-        }
     }
 
     // エンドレス用：経過時間（秒）に応じて 0.0（EASY相当）〜 1.0（HARD相当）の係数を返す
@@ -147,19 +141,22 @@ public class GameManager : MonoBehaviour
         return Mathf.Clamp01(_playTimer / endlessRampSeconds);
     }
 
-    // ゲームの終了処理
-    public void ExitGame()
+    // 一時停止状態の切替（UIManager のポーズ機能から呼ぶ）
+    public void SetPaused(bool paused)
     {
-        if (showDebugLog)
-            Debug.Log("<color=red>【ゲーム終了】</color>");
-
-#if UNITY_EDITOR
-        // Unityエディター実行中：再生モードを停止
-        UnityEditor.EditorApplication.isPlaying = false;
-#else
-        // ビルド後（exe等）：アプリケーションを終了
-        Application.Quit();
-#endif
+        if (paused)
+        {
+            if (_currentState != GameState.Playing)
+                return;
+            _currentState = GameState.Paused;
+        }
+        else
+        {
+            if (_currentState != GameState.Paused)
+                return;
+            _currentState = GameState.Playing;
+        }
+        OnStateChanged?.Invoke(_currentState);
     }
 
     // ゲーム開始処理

@@ -161,6 +161,12 @@ public class DraggableItem : MonoBehaviour
             HandleDropFailure();
     }
 
+    // ドラッグの取り消し（ポーズ時に GameCursor から呼ぶ。提供せず元の場所へ戻す）
+    public void CancelDrag()
+    {
+        HandleDropFailure();
+    }
+
     // ドロップ失敗時の挙動制御
     private void HandleDropFailure()
     {

@@ -57,8 +57,9 @@ public class GameTutorial : MonoBehaviour
     // チュートリアルを表示する（「？」ボタンからも呼ぶ）
     public void ShowTutorial()
     {
-        // プレイ中でなければ開かない（結果画面などで時間を戻してしまわないため）
-        if (GameManager.Instance != null && GameManager.Instance.CurrentState != GameState.Playing)
+        // プレイ中・ポーズ中でなければ開かない（結果画面などで時間を戻してしまわないため）
+        if (GameManager.Instance != null && GameManager.Instance.CurrentState != GameState.Playing
+            && GameManager.Instance.CurrentState != GameState.Paused)
             return;
 
         _isShowing = true;

@@ -32,6 +32,9 @@ public class SettingsPanel : MonoBehaviour
         _root.SetActive(false);
     }
 
+    // パネルが開いているかどうか（ポーズ画面から再開時に閉じる判定に使う）
+    public bool IsOpen => _root != null && _root.activeSelf;
+
     public void Open()
     {
         Refresh();

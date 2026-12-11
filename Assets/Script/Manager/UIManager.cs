@@ -1,6 +1,7 @@
 ﻿using DG.Tweening;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -36,6 +37,23 @@ public class UIManager : MonoBehaviour
 
     private int _lastDisplayedTime = -1; // 不要なテキスト更新を減らすための保持変数
     private Tween _popupTween; // ポップアップアニメーションの重複制御用
+
+    // 一時停止（Round24）
+    private bool _isPaused;
+    private GameObject _pauseRoot;
+    private Text _pauseTimeText;
+    private Text _pauseScoreText;
+    private Text _pauseComboText;
+    private SettingsPanel _pauseSettingsPanel;
+    private GameTutorial _tutorial;
+    private Font _pauseFont;
+    private Sprite _pauseWhiteSprite;
+    private Color _pauseNavy = new Color(0.18f, 0.29f, 0.42f, 1f);
+    private Color _pauseCream = new Color(0.968f, 0.937f, 0.847f, 1f);
+    private Color _pauseInk = new Color(0.2f, 0.2f, 0.2f, 1f);
+
+    // ポーズ中かどうか
+    public bool IsPaused => _isPaused;
 
     public static UIManager Instance { get; private set; }
 
@@ -84,6 +102,35 @@ public class UIManager : MonoBehaviour
         // 初期状態でミス表示・時間表示を即座にUIへ適用
         if (GameManager.Instance != null)
             UpdateMissUI(GameManager.Instance.MissCount);
+
+        // チュートリアルの参照を保持する（ポーズ画面の「遊び方」や重なり順の調整に使う）
+        _tutorial = FindObjectOfType<GameTutorial>();
+
+        // ポーズパネルを組み立てる（非表示スタート）
+        BuildPausePanel();
+
+        // モード別の HUD 表示を適用する
+        ApplyModeHudVisibility();
+
+        // ヒントバーとスロットの文字ラベルを隠す（情報は HowTo・ポーズ画面に残す）
+        HideHintBarAndSlotLabels();
+    }
+
+    // P キーで一時停止・再開する（ゲーム中のみ）
+    private void Update()
+    {
+        if (GameManager.Instance == null)
+            return;
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null || !keyboard.pKey.wasPressedThisFrame)
+            return;
+        // チュートリアル表示中はポーズしない・再開しない
+        if (_tutorial != null && _tutorial.IsShowing)
+            return;
+        if (_isPaused)
+            ResumeGame();
+        else if (GameManager.Instance.CurrentState == GameState.Playing)
+            PauseGame();
     }
 
     private void OnDisable()
@@ -206,6 +253,13 @@ public class UIManager : MonoBehaviour
             return;
 
         comboText.color = Color.white;
+
+        // STANDARD ではコンボをゲーム中に表示しない（リザルト・ポーズで見る）
+        if (GameManager.Instance != null && GameManager.Instance.CurrentMode == "STANDARD")
+        {
+            comboText.gameObject.SetActive(false);
+            return;
+        }
 
         if (comboCount >= 2)
         {
@@ -353,6 +407,9 @@ public class UIManager : MonoBehaviour
     {
         if (resultPanel == null || GameManager.Instance == null)
             return;
+
+        // リザルト表示時は HUD を全部表示状態に戻す
+        RestoreHudVisibility();
 
         resultPanel.SetActive(true);
 
@@ -508,6 +565,322 @@ public class UIManager : MonoBehaviour
         {
             SceneManager.LoadScene("Title_Windows");
         }
+    }
+
+    // モード別の HUD 表示切替（ゲーム開始時に呼ぶ）
+    private void ApplyModeHudVisibility()
+    {
+        if (GameManager.Instance == null)
+            return;
+        string mode = GameManager.Instance.CurrentMode;
+        // TIME は全モードで表示する。ENDLESS では時間ではなく MISS 表示として使う。
+        if (timeText != null)
+            timeText.gameObject.SetActive(true);
+        // SCORE は STANDARD ではゲーム中に隠す（リザルト・ポーズで見る）
+        if (scoreText != null)
+            scoreText.gameObject.SetActive(mode != "STANDARD");
+        // COMBO は開始時は非表示（UpdateComboUI が必要時に出す）
+        if (comboText != null)
+            comboText.gameObject.SetActive(false);
+    }
+
+    // HUD の表示を全部戻す（リザルト表示時・ポーズ表示時に呼ぶ）
+    private void RestoreHudVisibility()
+    {
+        if (timeText != null)
+            timeText.gameObject.SetActive(true);
+        if (scoreText != null)
+        {
+            scoreText.gameObject.SetActive(true);
+            if (GameManager.Instance != null)
+                UpdateScoreUI(GameManager.Instance.CurrentScore);
+        }
+        if (comboText != null && GameManager.Instance != null)
+            UpdateComboUI(GameManager.Instance.ComboCount);
+    }
+
+    // 一時停止する（P キーから呼ぶ）
+    private void PauseGame()
+    {
+        if (GameManager.Instance == null || GameManager.Instance.CurrentState != GameState.Playing)
+            return;
+        // ドラッグ中のタオルがあれば、提供せず元の場所へ戻す
+        if (GameCursor.Instance != null)
+            GameCursor.Instance.CancelDrag();
+        _isPaused = true;
+        GameManager.Instance.SetPaused(true);
+        Time.timeScale = 0f;
+        ShowPausePanel();
+        AudioManager.Instance?.PlayClick();
+    }
+
+    // 一時停止を解除して再開する（P キー・「再開」ボタンから呼ぶ）
+    private void ResumeGame()
+    {
+        if (!_isPaused)
+            return;
+        _isPaused = false;
+        bool settingsWasOpen = _pauseSettingsPanel != null && _pauseSettingsPanel.IsOpen;
+        HidePausePanel();
+        if (GameManager.Instance != null)
+            GameManager.Instance.SetPaused(false);
+        Time.timeScale = 1f;
+        if (!settingsWasOpen)
+            AudioManager.Instance?.PlayClick();
+    }
+
+    // ポーズ画面を表示する
+    private void ShowPausePanel()
+    {
+        if (_pauseRoot == null)
+            BuildPausePanel();
+        RefreshPauseInfo();
+        RestoreHudVisibility();
+        _pauseRoot.SetActive(true);
+    }
+
+    // ポーズ画面を隠す（設定パネルが開いていれば一緒に閉じる）
+    private void HidePausePanel()
+    {
+        if (_pauseSettingsPanel != null && _pauseSettingsPanel.IsOpen)
+            _pauseSettingsPanel.Close();
+        if (_pauseRoot != null)
+            _pauseRoot.SetActive(false);
+        // ポーズを閉じたらモード別 HUD に戻す
+        ApplyModeHudVisibility();
+    }
+
+    // ポーズ画面の情報表示を今の状態に合わせる（リザルト・ポーズ中は全部表示）
+    private void RefreshPauseInfo()
+    {
+        if (GameManager.Instance == null)
+            return;
+        string mode = GameManager.Instance.CurrentMode;
+        if (_pauseTimeText != null)
+        {
+            if (mode == "TIME ATTACK")
+                _pauseTimeText.text = $"TIME: {GameManager.Instance.ElapsedTimeForTimeAttack:F1}s";
+            else if (mode == "ENDLESS")
+                _pauseTimeText.text = $"MISS: {GameManager.Instance.MissCount} / 3";
+            else
+                _pauseTimeText.text = $"TIME: {Mathf.CeilToInt(GameManager.Instance.CurrentTime)}";
+        }
+        if (_pauseScoreText != null)
+        {
+            if (mode == "TIME ATTACK")
+                _pauseScoreText.text = $"SCORE: {GameManager.Instance.CurrentScore:N0} / {GameManager.Instance.TargetScoreForTimeAttack:N0}";
+            else
+                _pauseScoreText.text = $"SCORE: {GameManager.Instance.CurrentScore:N0}";
+        }
+        if (_pauseComboText != null)
+            _pauseComboText.text = $"COMBO: {GameManager.Instance.ComboCount}";
+    }
+
+    // ポーズ画面の「タイトルへ」ボタン
+    private void OnPauseTitleButtonClicked()
+    {
+        _isPaused = false;
+        HidePausePanel();
+        OnTitleButtonClicked();
+    }
+
+    // ポーズ画面の「設定」ボタン
+    private void OnPauseSettingsButtonClicked()
+    {
+        if (_pauseSettingsPanel == null)
+        {
+            GameObject panelGo = new GameObject("SettingsPanel", typeof(SettingsPanel));
+            panelGo.transform.SetParent(transform, false);
+            // チュートリアルパネルの直前に置く（遊び方表示時に設定UIが前に出ないように）
+            if (_tutorial != null)
+                panelGo.transform.SetSiblingIndex(_tutorial.transform.GetSiblingIndex());
+            _pauseSettingsPanel = panelGo.GetComponent<SettingsPanel>();
+            Font font = timeText != null ? timeText.font : null;
+            _pauseSettingsPanel.Setup(font);
+        }
+        _pauseSettingsPanel.Open();
+    }
+
+    // ポーズ画面の「遊び方」ボタン
+    private void OnPauseHowToButtonClicked()
+    {
+        if (_tutorial != null)
+            _tutorial.ShowTutorial();
+    }
+
+    // ヒントバーとスロットの文字ラベルを隠す（情報は HowTo・ポーズ画面に残す）
+    private void HideHintBarAndSlotLabels()
+    {
+        GameObject hintBar = GameObject.Find("HintBar");
+        if (hintBar != null)
+            hintBar.SetActive(false);
+
+        // スロットラベルは4つとも同じ名前（SlotLabel）のため全件探して隠す
+        foreach (GameObject go in Resources.FindObjectsOfTypeAll<GameObject>())
+        {
+            if (go == null || !go.scene.IsValid())
+                continue;
+            if (go.name == "SlotLabel")
+                go.SetActive(false);
+        }
+    }
+
+    // ポーズ画面をランタイムで組み立てる（SettingsPanel と同じ方式。シーンは変更しない）
+    private void BuildPausePanel()
+    {
+        if (_pauseRoot != null)
+            return;
+
+        _pauseFont = timeText != null ? timeText.font : null;
+        if (_pauseFont == null)
+            _pauseFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
+
+        // 暗い背景（画面全体）
+        _pauseRoot = new GameObject("PausePanelRoot", typeof(RectTransform), typeof(Image));
+        _pauseRoot.transform.SetParent(transform, false);
+        RectTransform rootRt = _pauseRoot.GetComponent<RectTransform>();
+        rootRt.anchorMin = Vector2.zero;
+        rootRt.anchorMax = Vector2.one;
+        rootRt.anchoredPosition = Vector2.zero;
+        rootRt.sizeDelta = Vector2.zero;
+        Image dim = _pauseRoot.GetComponent<Image>();
+        dim.sprite = PauseWhiteSprite;
+        dim.color = new Color(0f, 0f, 0f, 0.4f);
+
+        // 紺の枠（クリームのパネルより少し大きくして縁にする）
+        GameObject frame = new GameObject("Frame", typeof(RectTransform), typeof(Image));
+        frame.transform.SetParent(_pauseRoot.transform, false);
+        RectTransform frameRt = frame.GetComponent<RectTransform>();
+        frameRt.anchorMin = new Vector2(0.5f, 0.5f);
+        frameRt.anchorMax = new Vector2(0.5f, 0.5f);
+        frameRt.pivot = new Vector2(0.5f, 0.5f);
+        frameRt.anchoredPosition = Vector2.zero;
+        frameRt.sizeDelta = new Vector2(1216f, 916f);
+        Image frameImg = frame.GetComponent<Image>();
+        frameImg.sprite = PauseWhiteSprite;
+        frameImg.color = _pauseNavy;
+
+        // クリームのパネル（ゲームの色）
+        GameObject panel = new GameObject("Panel", typeof(RectTransform), typeof(Image));
+        panel.transform.SetParent(_pauseRoot.transform, false);
+        RectTransform panelRt = panel.GetComponent<RectTransform>();
+        panelRt.anchorMin = new Vector2(0.5f, 0.5f);
+        panelRt.anchorMax = new Vector2(0.5f, 0.5f);
+        panelRt.pivot = new Vector2(0.5f, 0.5f);
+        panelRt.anchoredPosition = Vector2.zero;
+        panelRt.sizeDelta = new Vector2(1200f, 900f);
+        Image panelImg = panel.GetComponent<Image>();
+        panelImg.sprite = PauseWhiteSprite;
+        panelImg.color = _pauseCream;
+
+        // 紺の見出しバー（HowTo の表の見出しと同じ色）
+        GameObject headerBar = new GameObject("HeaderBar", typeof(RectTransform), typeof(Image));
+        headerBar.transform.SetParent(panel.transform, false);
+        RectTransform headerRt = headerBar.GetComponent<RectTransform>();
+        headerRt.anchorMin = new Vector2(0f, 1f);
+        headerRt.anchorMax = new Vector2(1f, 1f);
+        headerRt.pivot = new Vector2(0f, 1f);
+        headerRt.anchoredPosition = Vector2.zero;
+        headerRt.sizeDelta = new Vector2(0f, 110f);
+        Image headerImg = headerBar.GetComponent<Image>();
+        headerImg.sprite = PauseWhiteSprite;
+        headerImg.color = _pauseNavy;
+
+        Transform parent = panel.transform;
+        MakePauseLabel(headerBar.transform, "PauseTitle", "一時停止", 0f, 0f, 1200f, 110f, 56, TextAnchor.MiddleCenter, _pauseCream, true);
+
+        _pauseTimeText = MakePauseLabel(parent, "PauseTimeText", "TIME: 0", 140f, 150f, 920f, 56f, 36, TextAnchor.MiddleLeft, _pauseNavy, true);
+        _pauseScoreText = MakePauseLabel(parent, "PauseScoreText", "SCORE: 0", 140f, 220f, 920f, 56f, 36, TextAnchor.MiddleLeft, _pauseNavy, true);
+        _pauseComboText = MakePauseLabel(parent, "PauseComboText", "COMBO: 0", 140f, 290f, 920f, 56f, 36, TextAnchor.MiddleLeft, _pauseNavy, true);
+
+        Button resumeButton = MakePauseButton(parent, "PauseResumeButton", "再開", 340f, 410f, 520f, 72f, 36);
+        resumeButton.onClick.AddListener(ResumeGame);
+        Button titleButton = MakePauseButton(parent, "PauseTitleButton", "タイトルへ", 340f, 500f, 520f, 72f, 36);
+        titleButton.onClick.AddListener(OnPauseTitleButtonClicked);
+        Button settingsButton = MakePauseButton(parent, "PauseSettingsButton", "設定", 340f, 590f, 520f, 72f, 36);
+        settingsButton.onClick.AddListener(OnPauseSettingsButtonClicked);
+        Button howToButton = MakePauseButton(parent, "PauseHowToButton", "遊び方", 340f, 680f, 520f, 72f, 36);
+        howToButton.onClick.AddListener(OnPauseHowToButtonClicked);
+
+        // チュートリアルパネルの直前に置く（遊び方表示時にポーズUIが前に出ないように）
+        if (_tutorial != null)
+            _pauseRoot.transform.SetSiblingIndex(_tutorial.transform.GetSiblingIndex());
+
+        _pauseRoot.SetActive(false);
+    }
+
+    private Sprite PauseWhiteSprite
+    {
+        get
+        {
+            if (_pauseWhiteSprite == null)
+            {
+                Texture2D tex = new Texture2D(1, 1);
+                tex.SetPixel(0, 0, Color.white);
+                tex.Apply();
+                _pauseWhiteSprite = Sprite.Create(tex, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f));
+            }
+            return _pauseWhiteSprite;
+        }
+    }
+
+    private Text MakePauseLabel(Transform parent, string name, string text, float x, float yTop, float w, float h, int fontSize, TextAnchor align, Color color, bool bold)
+    {
+        GameObject go = new GameObject(name, typeof(Text));
+        go.transform.SetParent(parent, false);
+        Text t = go.GetComponent<Text>();
+        t.font = _pauseFont;
+        t.fontSize = fontSize;
+        t.color = color;
+        t.text = text;
+        t.alignment = align;
+        t.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+        t.raycastTarget = false;
+        t.horizontalOverflow = HorizontalWrapMode.Overflow;
+        t.verticalOverflow = VerticalWrapMode.Overflow;
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0f, 1f);
+        rt.anchorMax = new Vector2(0f, 1f);
+        rt.pivot = new Vector2(0f, 1f);
+        rt.anchoredPosition = new Vector2(x, -yTop);
+        rt.sizeDelta = new Vector2(w, h);
+        return t;
+    }
+
+    private Button MakePauseButton(Transform parent, string name, string label, float x, float yTop, float w, float h, int fontSize)
+    {
+        GameObject go = new GameObject(name, typeof(Image));
+        go.transform.SetParent(parent, false);
+        Image img = go.GetComponent<Image>();
+        img.sprite = PauseWhiteSprite;
+        img.color = _pauseNavy;
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0f, 1f);
+        rt.anchorMax = new Vector2(0f, 1f);
+        rt.pivot = new Vector2(0f, 1f);
+        rt.anchoredPosition = new Vector2(x, -yTop);
+        rt.sizeDelta = new Vector2(w, h);
+        Button btn = go.AddComponent<Button>();
+        btn.targetGraphic = img;
+
+        GameObject tgo = new GameObject("Text", typeof(Text));
+        tgo.transform.SetParent(go.transform, false);
+        Text t = tgo.GetComponent<Text>();
+        t.font = _pauseFont;
+        t.fontSize = fontSize;
+        t.color = _pauseCream;
+        t.text = label;
+        t.alignment = TextAnchor.MiddleCenter;
+        t.fontStyle = FontStyle.Bold;
+        t.raycastTarget = false;
+        t.horizontalOverflow = HorizontalWrapMode.Overflow;
+        t.verticalOverflow = VerticalWrapMode.Overflow;
+        RectTransform trt = tgo.GetComponent<RectTransform>();
+        trt.anchorMin = Vector2.zero;
+        trt.anchorMax = Vector2.one;
+        trt.sizeDelta = Vector2.zero;
+        trt.anchoredPosition = Vector2.zero;
+        return btn;
     }
 
     private void OnDestroy()
