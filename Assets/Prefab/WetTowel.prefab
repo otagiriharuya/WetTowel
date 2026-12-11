@@ -236,7 +236,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DraggableItem
   returnDuration: 0.25
   dropDetectRadius: 0.5
-  showDebugLog: 1
+  showDebugLog: 0
 --- !u!114 &34277315336762726
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -251,10 +251,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WetTowel
   currentTemperature: 50
   currentState: 0
+  burntTemperature: 100
+  frozenTemperature: 0
   spriteRenderer: {fileID: 6825731814318884566}
   coldColor: {r: 0, g: 1, b: 1, a: 1}
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   hotColor: {r: 1, g: 0, b: 0, a: 1}
   burntColor: {r: 0, g: 0, b: 0, a: 1}
   frozenColor: {r: 0, g: 0, b: 1, a: 1}
-  showDebugLog: 1
+  showDebugLog: 0

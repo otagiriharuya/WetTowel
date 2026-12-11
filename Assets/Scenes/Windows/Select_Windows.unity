@@ -1779,7 +1779,7 @@ MonoBehaviour:
   rulePanel: {fileID: 1001032932}
   closeRuleButton: {fileID: 971004238}
   sceneNavigator: {fileID: 866566455}
-  showDebugLog: 1
+  showDebugLog: 0
 --- !u!1 &953205744
 GameObject:
   m_ObjectHideFlags: 0

@@ -467,7 +467,7 @@ MonoBehaviour:
   androidWidth: 1080
   androidHeight: 1920
   androidFirstScene: Title_Mobile
-  showDebugLog: 1
+  showDebugLog: 0
 --- !u!1 &1709827499
 GameObject:
   m_ObjectHideFlags: 0
@@ -504,7 +504,7 @@ MonoBehaviour:
   winMatchValue: 0.5
   mobileReferenceResolution: {x: 1080, y: 1920}
   mobileMatchValue: 1
-  showDebugLog: 1
+  showDebugLog: 0
 --- !u!114 &1709827501
 MonoBehaviour:
   m_ObjectHideFlags: 0

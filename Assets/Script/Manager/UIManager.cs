@@ -205,6 +205,8 @@ public class UIManager : MonoBehaviour
         if (comboText == null)
             return;
 
+        comboText.color = Color.white;
+
         if (comboCount >= 2)
         {
             comboText.gameObject.SetActive(true);

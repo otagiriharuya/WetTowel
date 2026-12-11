@@ -784,7 +784,7 @@ MonoBehaviour:
   temperatureChangeRate: 15
   snapDuration: 0.15
   steamRoot: {fileID: 0}
-  showDebugLog: 1
+  showDebugLog: 0
 --- !u!114 &4664560552679822405
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -879,4 +879,4 @@ MonoBehaviour:
   coldTempColor: {r: 0, g: 1, b: 1, a: 1}
   normalTempColor: {r: 1, g: 1, b: 1, a: 1}
   hotTempColor: {r: 1, g: 0, b: 0, a: 1}
-  showDebugLog: 1
+  showDebugLog: 0

@@ -1921,7 +1921,7 @@ MonoBehaviour:
   mobileTitleScene: Title_Mobile
   mobileSelectScene: Select_Mobile
   mobileGameScene: Game_Mobile
-  showDebugLog: 1
+  showDebugLog: 0
 --- !u!114 &1656215124
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1941,7 +1941,7 @@ MonoBehaviour:
   closeTutorialButton: {fileID: 283683808}
   titleLogoTransform: {fileID: 234639325}
   sceneNavigator: {fileID: 1656215123}
-  showDebugLog: 1
+  showDebugLog: 0
 --- !u!114 &1656215125
 MonoBehaviour:
   m_ObjectHideFlags: 0
