@@ -14,6 +14,41 @@ public class SettingsPanel : MonoBehaviour
     private Color _cream = new Color(0.968f, 0.937f, 0.847f, 1f);
     private Color _ink = new Color(0.2f, 0.2f, 0.2f, 1f);
 
+    // Round25: ボタンとパネルの見た目（角丸ボタン・紙テクスチャ・青海波）
+    private static Sprite _btnNavySprite;
+    private static Sprite _paperSprite;
+    private static Sprite _waveSprite;
+
+    private static Sprite BtnNavySprite
+    {
+        get
+        {
+            if (_btnNavySprite == null)
+                _btnNavySprite = Resources.Load<Sprite>("btn_navy");
+            return _btnNavySprite;
+        }
+    }
+
+    private static Sprite PaperSprite
+    {
+        get
+        {
+            if (_paperSprite == null)
+                _paperSprite = Resources.Load<Sprite>("paper_cream");
+            return _paperSprite;
+        }
+    }
+
+    private static Sprite WaveSprite
+    {
+        get
+        {
+            if (_waveSprite == null)
+                _waveSprite = Resources.Load<Sprite>("wave_band");
+            return _waveSprite;
+        }
+    }
+
     private Slider _bgmSlider;
     private Text _bgmValue;
     private Slider _seSlider;
@@ -86,7 +121,20 @@ public class SettingsPanel : MonoBehaviour
         dim.sprite = WhiteSprite;
         dim.color = new Color(0f, 0f, 0f, 0.4f);
 
-        // 白いパネル
+        // 紺の枠（クリームのパネルより少し大きくして縁にする）
+        GameObject frame = new GameObject("Frame", typeof(RectTransform), typeof(Image));
+        frame.transform.SetParent(_root.transform, false);
+        RectTransform frameRt = frame.GetComponent<RectTransform>();
+        frameRt.anchorMin = new Vector2(0.5f, 0.5f);
+        frameRt.anchorMax = new Vector2(0.5f, 0.5f);
+        frameRt.pivot = new Vector2(0.5f, 0.5f);
+        frameRt.anchoredPosition = Vector2.zero;
+        frameRt.sizeDelta = new Vector2(1416f, 976f);
+        Image frameImg = frame.GetComponent<Image>();
+        frameImg.sprite = WhiteSprite;
+        frameImg.color = _navy;
+
+        // クリームのパネル（ゲームの色）
         GameObject panel = new GameObject("Panel", typeof(RectTransform), typeof(Image));
         panel.transform.SetParent(_root.transform, false);
         RectTransform panelRt = panel.GetComponent<RectTransform>();
@@ -96,11 +144,33 @@ public class SettingsPanel : MonoBehaviour
         panelRt.anchoredPosition = Vector2.zero;
         panelRt.sizeDelta = new Vector2(1400f, 960f); // タイトル画面の設定ボタン（y=-400）まで隠れる高さにする
         Image panelImg = panel.GetComponent<Image>();
-        panelImg.sprite = WhiteSprite;
-        panelImg.color = Color.white;
+        if (PaperSprite != null)
+        {
+            panelImg.sprite = PaperSprite;
+            panelImg.type = Image.Type.Tiled;
+            panelImg.color = Color.white;
+        }
+        else
+        {
+            panelImg.sprite = WhiteSprite;
+            panelImg.color = _cream;
+        }
+
+        // 紺の見出しバー（ポーズ画面と同じ色）
+        GameObject headerBar = new GameObject("HeaderBar", typeof(RectTransform), typeof(Image));
+        headerBar.transform.SetParent(panel.transform, false);
+        RectTransform headerRt = headerBar.GetComponent<RectTransform>();
+        headerRt.anchorMin = new Vector2(0f, 1f);
+        headerRt.anchorMax = new Vector2(1f, 1f);
+        headerRt.pivot = new Vector2(0f, 1f);
+        headerRt.anchoredPosition = Vector2.zero;
+        headerRt.sizeDelta = new Vector2(0f, 110f);
+        Image headerImg = headerBar.GetComponent<Image>();
+        headerImg.sprite = WhiteSprite;
+        headerImg.color = _navy;
 
         Transform parent = panel.transform;
-        MakeLabel(parent, "Title", "設定", 0f, 20f, 1400f, 80f, 56, TextAnchor.MiddleCenter, _ink, true);
+        MakeLabel(headerBar.transform, "Title", "設定", 0f, 0f, 1400f, 110f, 56, TextAnchor.MiddleCenter, _cream, true);
 
         float rowY = 120f;
         float rowH = 150f;
@@ -114,7 +184,7 @@ public class SettingsPanel : MonoBehaviour
             AudioManager.Instance?.SetBgmVolume(v / 100f);
             _bgmValue.text = Mathf.RoundToInt(v) + "%";
         });
-        _bgmValue = MakeLabel(parent, "BgmValue", "35%", 1170f, rowY, 170f, 64f, 40, TextAnchor.MiddleLeft, _ink, false);
+        _bgmValue = MakeLabel(parent, "BgmValue", "35%", 1170f, rowY, 170f, 64f, 40, TextAnchor.MiddleLeft, _navy, false);
 
         // SE音量
         rowY += rowH;
@@ -126,7 +196,7 @@ public class SettingsPanel : MonoBehaviour
             AudioManager.Instance?.SetSeVolume(v / 100f);
             _seValue.text = Mathf.RoundToInt(v) + "%";
         });
-        _seValue = MakeLabel(parent, "SeValue", "80%", 1170f, rowY, 170f, 64f, 40, TextAnchor.MiddleLeft, _ink, false);
+        _seValue = MakeLabel(parent, "SeValue", "80%", 1170f, rowY, 170f, 64f, 40, TextAnchor.MiddleLeft, _navy, false);
 
         // ドラッグ感度
         rowY += rowH;
@@ -142,7 +212,7 @@ public class SettingsPanel : MonoBehaviour
             if (Mathf.Abs(_sensSlider.value - s) > 0.001f)
                 _sensSlider.SetValueWithoutNotify(s);
         });
-        _sensValue = MakeLabel(parent, "SensValue", "×1.0", 1170f, rowY, 170f, 64f, 40, TextAnchor.MiddleLeft, _ink, false);
+        _sensValue = MakeLabel(parent, "SensValue", "×1.0", 1170f, rowY, 170f, 64f, 40, TextAnchor.MiddleLeft, _navy, false);
 
         // チュートリアル
         rowY += rowH;
@@ -156,6 +226,23 @@ public class SettingsPanel : MonoBehaviour
             PlayerPrefs.Save();
             RefreshTutorialButton();
         });
+
+        // 青海波の帯（枠の内側に収める。閉じるボタンの下）
+        if (WaveSprite != null)
+        {
+            GameObject waveGo = new GameObject("WaveBand", typeof(RectTransform), typeof(Image));
+            waveGo.transform.SetParent(parent, false);
+            Image waveImg = waveGo.GetComponent<Image>();
+            waveImg.sprite = WaveSprite;
+            waveImg.color = Color.white;
+            waveImg.raycastTarget = false;
+            RectTransform waveRt = waveGo.GetComponent<RectTransform>();
+            waveRt.anchorMin = new Vector2(0f, 1f);
+            waveRt.anchorMax = new Vector2(0f, 1f);
+            waveRt.pivot = new Vector2(0f, 1f);
+            waveRt.anchoredPosition = new Vector2(20f, -884f);
+            waveRt.sizeDelta = new Vector2(1360f, 56f);
+        }
 
         // 閉じる
         Button closeButton = MakeButton(parent, "SettingsCloseButton", "閉じる", 450f, 800f, 500f, 70f, 36);
@@ -205,8 +292,17 @@ public class SettingsPanel : MonoBehaviour
         GameObject go = new GameObject(name, typeof(Image));
         go.transform.SetParent(parent, false);
         Image img = go.GetComponent<Image>();
-        img.sprite = WhiteSprite;
-        img.color = _cream;
+        if (BtnNavySprite != null)
+        {
+            img.sprite = BtnNavySprite;
+            img.type = Image.Type.Sliced;
+            img.color = Color.white;
+        }
+        else
+        {
+            img.sprite = WhiteSprite;
+            img.color = _navy;
+        }
         RectTransform rt = go.GetComponent<RectTransform>();
         rt.anchorMin = new Vector2(0f, 1f);
         rt.anchorMax = new Vector2(0f, 1f);
@@ -221,7 +317,7 @@ public class SettingsPanel : MonoBehaviour
         Text t = tgo.GetComponent<Text>();
         t.font = _font;
         t.fontSize = fontSize;
-        t.color = _ink;
+        t.color = _cream;
         t.text = label;
         t.alignment = TextAnchor.MiddleCenter;
         t.fontStyle = FontStyle.Bold;
@@ -257,7 +353,7 @@ public class SettingsPanel : MonoBehaviour
         bg.transform.SetParent(go.transform, false);
         Image bgImg = bg.GetComponent<Image>();
         bgImg.sprite = WhiteSprite;
-        bgImg.color = new Color(0.85f, 0.85f, 0.85f, 1f);
+        bgImg.color = new Color(0.83f, 0.76f, 0.62f, 1f);
         RectTransform bgRt = bg.GetComponent<RectTransform>();
         bgRt.anchorMin = Vector2.zero;
         bgRt.anchorMax = Vector2.one;

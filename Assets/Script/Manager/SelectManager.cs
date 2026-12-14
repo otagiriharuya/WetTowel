@@ -25,6 +25,100 @@ public class SelectManager : MonoBehaviour
 
     [SerializeField] private bool showDebugLog = true; // デバッグログの表示切り替え
 
+    // Round25: ボタンとパネルの見た目（角丸ボタン・紙テクスチャ）
+    private static Sprite _btnCreamSprite;
+    private static Sprite _paperSprite;
+
+    private static Sprite BtnCreamSprite
+    {
+        get
+        {
+            if (_btnCreamSprite == null)
+                _btnCreamSprite = Resources.Load<Sprite>("btn_cream");
+            return _btnCreamSprite;
+        }
+    }
+
+    private static Sprite PaperSprite
+    {
+        get
+        {
+            if (_paperSprite == null)
+                _paperSprite = Resources.Load<Sprite>("paper_cream");
+            return _paperSprite;
+        }
+    }
+
+    // ボタンに角丸クリームのスプライトを付ける（9-slice）。文字色は変えない。
+    private static void ApplyCreamButton(Button button)
+    {
+        if (button == null || BtnCreamSprite == null)
+            return;
+        Image img = button.GetComponent<Image>();
+        if (img == null)
+            return;
+        img.sprite = BtnCreamSprite;
+        img.type = Image.Type.Sliced;
+        img.color = Color.white;
+    }
+
+    // 矢印ボタン（モード・難易度の左右）：クリームのボタンの上に紺の三角を重ねる。
+    // 元は三角のスプライトだけだったので、ボタンの見た目に差し替える際に矢印を子として足す。
+    private static void ApplyArrowButton(Button button, bool right)
+    {
+        if (button == null)
+            return;
+        ApplyCreamButton(button);
+        // 表示パネルとくっついて見えるので、外側へずらして隙間を作る
+        RectTransform buttonRt = button.GetComponent<RectTransform>();
+        if (buttonRt != null)
+        {
+            Vector2 pos = buttonRt.anchoredPosition;
+            pos.x += right ? 24f : -24f;
+            buttonRt.anchoredPosition = pos;
+        }
+        Sprite arrow = Resources.Load<Sprite>(right ? "arrow_right_navy" : "arrow_left_navy");
+        if (arrow == null)
+            return;
+        GameObject go = new GameObject("Arrow", typeof(Image));
+        go.transform.SetParent(button.transform, false);
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0.5f, 0.5f);
+        rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = Vector2.zero;
+        RectTransform btnRt = button.GetComponent<RectTransform>();
+        float size = btnRt != null ? Mathf.Min(btnRt.rect.width, btnRt.rect.height) * 0.55f : 44f;
+        rt.sizeDelta = new Vector2(size, size);
+        Image img = go.GetComponent<Image>();
+        img.sprite = arrow;
+        img.color = Color.white;
+        img.raycastTarget = false;
+    }
+
+    // モード・難易度の表示欄に、ボタンと同じ角丸クリーム＋紺の縁を付ける。
+    // 表示欄は表示文字の兄弟（親の下にある Image）なので、兄弟から探す。
+    private static void ApplyPaperPanel(Text labelText)
+    {
+        if (labelText == null || BtnCreamSprite == null)
+            return;
+        Transform parent = labelText.transform.parent;
+        if (parent == null)
+            return;
+        foreach (Transform child in parent)
+        {
+            if (child == labelText.transform)
+                continue;
+            Image img = child.GetComponent<Image>();
+            if (img == null)
+                continue;
+            img.sprite = BtnCreamSprite;
+            img.type = Image.Type.Sliced;
+            img.color = Color.white;
+            return;
+        }
+    }
+
     // 選択肢の定義
     private string[] _difficulties = { "EASY", "NORMAL", "HARD" };
     private int _currentDiffIndex = 1; // デフォルトはNORMAL
@@ -34,6 +128,9 @@ public class SelectManager : MonoBehaviour
 
     private void Start()
     {
+        // ボタンと表示パネルの見た目を整える
+        RestyleSelectButtons();
+
         // ボタンイベントの登録
         // 難易度切替
         if (diffPrevButton != null)
@@ -71,6 +168,21 @@ public class SelectManager : MonoBehaviour
 
         if (showDebugLog)
             Debug.Log("<color=cyan>【セレクト画面】</color> 初期化が完了しました。");
+    }
+
+    // セレクトのボタンに角丸クリームのスプライトを付ける。
+    // ミニゲームボタン（鍵付き・無効）と閉じるボタン（×）は今のまま。
+    private void RestyleSelectButtons()
+    {
+        ApplyCreamButton(startButton);
+        ApplyCreamButton(backButton);
+        ApplyCreamButton(ruleButton);
+        ApplyArrowButton(modePrevButton, false);
+        ApplyArrowButton(modeNextButton, true);
+        ApplyArrowButton(diffPrevButton, false);
+        ApplyArrowButton(diffNextButton, true);
+        ApplyPaperPanel(modeText);
+        ApplyPaperPanel(difficultyText);
     }
 
     // 難易度の切り替え

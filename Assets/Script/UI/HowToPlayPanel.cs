@@ -27,6 +27,45 @@ public class HowToPlayPanel : MonoBehaviour
     private static readonly Color TableLeafGreen = new Color(0.29f, 0.49f, 0.35f, 1f);
     private static readonly Color TableCoolBlue = new Color(0.23f, 0.43f, 0.65f, 1f);
 
+    // Round25: ボタンとパネルの見た目（角丸ボタン・紙テクスチャ・紺バー）
+    private static Sprite _btnCreamSprite;
+    private static Sprite _paperSprite;
+    private bool _restyled;
+
+    private static Sprite BtnCreamSprite
+    {
+        get
+        {
+            if (_btnCreamSprite == null)
+                _btnCreamSprite = Resources.Load<Sprite>("btn_cream");
+            return _btnCreamSprite;
+        }
+    }
+
+    private static Sprite PaperSprite
+    {
+        get
+        {
+            if (_paperSprite == null)
+                _paperSprite = Resources.Load<Sprite>("paper_cream");
+            return _paperSprite;
+        }
+    }
+
+    // ボタンに角丸クリームのスプライトを付ける。文字色は変えない。
+    // 小さいボタン（前へ／次へ）は 9-slice の縁がはみ出すので伸ばして付ける。
+    private static void ApplyCreamButton(Button button, bool sliced)
+    {
+        if (button == null || BtnCreamSprite == null)
+            return;
+        Image img = button.GetComponent<Image>();
+        if (img == null)
+            return;
+        img.sprite = BtnCreamSprite;
+        img.type = sliced ? Image.Type.Sliced : Image.Type.Simple;
+        img.color = Color.white;
+    }
+
     // ゲームの流れ＋客のタイプ（タイトル画面、4ページ）
     private static readonly string[] FlowPages =
     {
@@ -56,11 +95,80 @@ public class HowToPlayPanel : MonoBehaviour
 
     private void Start()
     {
+        RestylePanel();
+
         if (prevButton != null)
             prevButton.onClick.AddListener(() => { AudioManager.Instance?.PlayClick(); ShowPage(_currentPage - 1); });
         if (nextButton != null)
             nextButton.onClick.AddListener(() => { AudioManager.Instance?.PlayClick(); ShowPage(_currentPage + 1); });
         ShowPage(_currentPage);
+    }
+
+    // パネル背景を紙テクスチャ＋紺の枠に、見出しを紺バー＋クリーム文字に、
+    // 前へ／次へボタンに角丸クリームを付ける。表（v4）の色は変えない。
+    private void RestylePanel()
+    {
+        if (_restyled)
+            return;
+        _restyled = true;
+
+        Transform panelTf = transform.Find("Image");
+        if (panelTf == null)
+            return;
+        Image panelImg = panelTf.GetComponent<Image>();
+        if (panelImg != null && PaperSprite != null)
+        {
+            panelImg.sprite = PaperSprite;
+            panelImg.type = Image.Type.Tiled;
+            panelImg.color = Color.white;
+        }
+
+        // 紺の枠（パネルより少し大きくして縁にする。パネルの後ろに置く）
+        RectTransform panelRt = panelTf as RectTransform;
+        if (panelRt != null)
+        {
+            GameObject frame = new GameObject("Frame", typeof(RectTransform), typeof(Image));
+            frame.transform.SetParent(transform, false);
+            RectTransform frameRt = frame.GetComponent<RectTransform>();
+            frameRt.anchorMin = panelRt.anchorMin;
+            frameRt.anchorMax = panelRt.anchorMax;
+            frameRt.pivot = panelRt.pivot;
+            frameRt.anchoredPosition = panelRt.anchoredPosition;
+            frameRt.sizeDelta = panelRt.sizeDelta + new Vector2(16f, 16f);
+            Image frameImg = frame.GetComponent<Image>();
+            if (_tableWhiteSprite == null)
+            {
+                Texture2D tex = new Texture2D(1, 1);
+                tex.SetPixel(0, 0, Color.white);
+                tex.Apply();
+                _tableWhiteSprite = Sprite.Create(tex, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f));
+            }
+            frameImg.sprite = _tableWhiteSprite;
+            frameImg.color = TableNavy;
+            frame.transform.SetSiblingIndex(panelTf.GetSiblingIndex());
+        }
+
+        // 見出しの後ろに紺バーを置き、見出し文字をクリームにする
+        if (headingText != null)
+        {
+            GameObject bar = new GameObject("HeadingBar", typeof(RectTransform), typeof(Image));
+            bar.transform.SetParent(panelTf, false);
+            RectTransform barRt = bar.GetComponent<RectTransform>();
+            RectTransform headRt = headingText.transform as RectTransform;
+            barRt.anchorMin = headRt.anchorMin;
+            barRt.anchorMax = headRt.anchorMax;
+            barRt.pivot = headRt.pivot;
+            barRt.anchoredPosition = headRt.anchoredPosition;
+            barRt.sizeDelta = new Vector2(panelRt != null ? panelRt.sizeDelta.x : headRt.sizeDelta.x, 96f);
+            Image barImg = bar.GetComponent<Image>();
+            barImg.sprite = _tableWhiteSprite;
+            barImg.color = TableNavy;
+            bar.transform.SetSiblingIndex(headingText.transform.GetSiblingIndex());
+            headingText.color = TableCream;
+        }
+
+        ApplyCreamButton(prevButton, false);
+        ApplyCreamButton(nextButton, false);
     }
 
     public void ShowPage(int pageIndex)

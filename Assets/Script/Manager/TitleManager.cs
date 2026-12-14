@@ -15,6 +15,59 @@ public class TitleManager : MonoBehaviour
 
     [SerializeField] private bool showDebugLog = true; // デバッグログの表示切り替え
 
+    // Round25: ボタンとパネルの見た目（角丸ボタン・紙テクスチャ）
+    private static Sprite _btnCreamSprite;
+    private static Sprite _paperSprite;
+    private static Sprite _whiteSprite;
+
+    private static Sprite BtnCreamSprite
+    {
+        get
+        {
+            if (_btnCreamSprite == null)
+                _btnCreamSprite = Resources.Load<Sprite>("btn_cream");
+            return _btnCreamSprite;
+        }
+    }
+
+    private static Sprite PaperSprite
+    {
+        get
+        {
+            if (_paperSprite == null)
+                _paperSprite = Resources.Load<Sprite>("paper_cream");
+            return _paperSprite;
+        }
+    }
+
+    private static Sprite WhiteSprite
+    {
+        get
+        {
+            if (_whiteSprite == null)
+            {
+                Texture2D tex = new Texture2D(1, 1);
+                tex.SetPixel(0, 0, Color.white);
+                tex.Apply();
+                _whiteSprite = Sprite.Create(tex, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f));
+            }
+            return _whiteSprite;
+        }
+    }
+
+    // ボタンに角丸クリームのスプライトを付ける（9-slice）。文字色は変えない。
+    private static void ApplyCreamButton(Button button)
+    {
+        if (button == null || BtnCreamSprite == null)
+            return;
+        Image img = button.GetComponent<Image>();
+        if (img == null)
+            return;
+        img.sprite = BtnCreamSprite;
+        img.type = Image.Type.Sliced;
+        img.color = Color.white;
+    }
+
     private void Start()
     {
         // 仮想マウスはタイトルでも使い続ける（消さない）。設定画面で感度を変えたら
@@ -48,6 +101,10 @@ public class TitleManager : MonoBehaviour
             closeTutorialButton.onClick.AddListener(OnCloseTutorialButtonClicked);
         }
 
+        // ボタンとロゴの見た目を整える（設定ボタンは遊び方ボタンの複製なので、先に整えておく）
+        RestyleTitleButtons();
+        RestyleLogo();
+
         // 設定ボタン（遊び方ボタンを複製して下に置く）と設定パネルを作る
         SetupSettingsButton();
 
@@ -60,6 +117,47 @@ public class TitleManager : MonoBehaviour
 
         if (showDebugLog)
             Debug.Log("<color=cyan>【タイトル画面】</color> 初期化が完了しました。");
+    }
+
+    // タイトルの3つのボタンに角丸クリームのスプライトを付ける。
+    private void RestyleTitleButtons()
+    {
+        ApplyCreamButton(startButton);
+        ApplyCreamButton(tutorialButton);
+        ApplyCreamButton(exitButton);
+    }
+
+    // ロゴの後ろの四角を紙テクスチャ＋紺の枠にする。枠はロゴと一緒に拡大演出する。
+    private void RestyleLogo()
+    {
+        if (titleLogoTransform == null)
+            return;
+        Image logoImg = titleLogoTransform.GetComponent<Image>();
+        if (logoImg == null)
+            return;
+        if (PaperSprite != null)
+        {
+            logoImg.sprite = PaperSprite;
+            logoImg.type = Image.Type.Tiled;
+            logoImg.color = Color.white;
+        }
+        RectTransform logoRt = titleLogoTransform as RectTransform;
+        if (logoRt == null || logoRt.parent == null)
+            return;
+        GameObject frame = new GameObject("LogoFrame", typeof(RectTransform), typeof(Image));
+        frame.transform.SetParent(logoRt.parent, false);
+        RectTransform frameRt = frame.GetComponent<RectTransform>();
+        frameRt.anchorMin = logoRt.anchorMin;
+        frameRt.anchorMax = logoRt.anchorMax;
+        frameRt.pivot = logoRt.pivot;
+        frameRt.anchoredPosition = logoRt.anchoredPosition;
+        frameRt.sizeDelta = logoRt.sizeDelta + new Vector2(16f, 16f);
+        Image frameImg = frame.GetComponent<Image>();
+        frameImg.sprite = WhiteSprite;
+        frameImg.color = new Color(0.18f, 0.29f, 0.42f, 1f);
+        frame.transform.SetSiblingIndex(titleLogoTransform.GetSiblingIndex());
+        frame.transform.localScale = Vector3.zero;
+        frame.transform.DOScale(Vector3.one, 0.6f).SetEase(Ease.OutBack).SetUpdate(true);
     }
 
     // 設定ボタンは遊び方ボタンの見た目をそのまま複製する。シーン変更はしない。

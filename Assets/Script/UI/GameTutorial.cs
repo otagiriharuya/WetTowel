@@ -28,11 +28,67 @@ public class GameTutorial : MonoBehaviour
     private int _currentStep;
     private bool _isShowing;
 
+    // Round25: ボタンとパネルの見た目（角丸ボタン・紙テクスチャ）
+    private static Sprite _btnCreamSprite;
+    private static Sprite _paperSprite;
+    private static Sprite _whiteSprite;
+    private bool _restyled;
+
+    private static Sprite BtnCreamSprite
+    {
+        get
+        {
+            if (_btnCreamSprite == null)
+                _btnCreamSprite = Resources.Load<Sprite>("btn_cream");
+            return _btnCreamSprite;
+        }
+    }
+
+    private static Sprite PaperSprite
+    {
+        get
+        {
+            if (_paperSprite == null)
+                _paperSprite = Resources.Load<Sprite>("paper_cream");
+            return _paperSprite;
+        }
+    }
+
+    private static Sprite WhiteSprite
+    {
+        get
+        {
+            if (_whiteSprite == null)
+            {
+                Texture2D tex = new Texture2D(1, 1);
+                tex.SetPixel(0, 0, Color.white);
+                tex.Apply();
+                _whiteSprite = Sprite.Create(tex, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f));
+            }
+            return _whiteSprite;
+        }
+    }
+
+    // ボタンに角丸クリームのスプライトを付ける（9-slice）。文字色は変えない。
+    private static void ApplyCreamButton(Button button)
+    {
+        if (button == null || BtnCreamSprite == null)
+            return;
+        Image img = button.GetComponent<Image>();
+        if (img == null)
+            return;
+        img.sprite = BtnCreamSprite;
+        img.type = Image.Type.Sliced;
+        img.color = Color.white;
+    }
+
     // チュートリアル表示中かどうか
     public bool IsShowing => _isShowing;
 
     private void Start()
     {
+        RestylePanel();
+
         if (nextButton != null)
             nextButton.onClick.AddListener(OnNextButtonClicked);
         if (skipButton != null)
@@ -52,6 +108,46 @@ public class GameTutorial : MonoBehaviour
         // GameManager.Start() などの初期化が終わってから表示する
         yield return null;
         ShowTutorial();
+    }
+
+    // チュートリアルの箱を紙テクスチャ＋紺の枠に、次へ／スキップボタンに角丸クリームを付ける。
+    // 「？」ボタンは今のまま。
+    private void RestylePanel()
+    {
+        if (_restyled)
+            return;
+        _restyled = true;
+
+        ApplyCreamButton(nextButton);
+        ApplyCreamButton(skipButton);
+
+        if (panel == null)
+            return;
+        Transform boxTf = panel.transform.Find("TutorialBox");
+        if (boxTf == null)
+            return;
+        Image boxImg = boxTf.GetComponent<Image>();
+        if (boxImg != null && PaperSprite != null)
+        {
+            boxImg.sprite = PaperSprite;
+            boxImg.type = Image.Type.Tiled;
+            boxImg.color = Color.white;
+        }
+        RectTransform boxRt = boxTf as RectTransform;
+        if (boxRt == null)
+            return;
+        GameObject frame = new GameObject("TutorialBoxFrame", typeof(RectTransform), typeof(Image));
+        frame.transform.SetParent(panel.transform, false);
+        RectTransform frameRt = frame.GetComponent<RectTransform>();
+        frameRt.anchorMin = boxRt.anchorMin;
+        frameRt.anchorMax = boxRt.anchorMax;
+        frameRt.pivot = boxRt.pivot;
+        frameRt.anchoredPosition = boxRt.anchoredPosition;
+        frameRt.sizeDelta = boxRt.sizeDelta + new Vector2(16f, 16f);
+        Image frameImg = frame.GetComponent<Image>();
+        frameImg.sprite = WhiteSprite;
+        frameImg.color = new Color(0.18f, 0.29f, 0.42f, 1f);
+        frame.transform.SetSiblingIndex(boxTf.GetSiblingIndex());
     }
 
     // チュートリアルを表示する（「？」ボタンからも呼ぶ）

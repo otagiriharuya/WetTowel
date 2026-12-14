@@ -41,6 +41,75 @@ public class UIManager : MonoBehaviour
     // 一時停止（Round24）
     private bool _isPaused;
     private GameObject _pauseRoot;
+
+    // Round25: ボタンとパネルの見た目（角丸ボタン・紙テクスチャ・青海波）
+    private static Sprite _btnNavySprite;
+    private static Sprite _paperSprite;
+    private static Sprite _waveSprite;
+
+    private static Sprite BtnNavySprite
+    {
+        get
+        {
+            if (_btnNavySprite == null)
+                _btnNavySprite = Resources.Load<Sprite>("btn_navy");
+            return _btnNavySprite;
+        }
+    }
+
+    private static Sprite PaperSprite
+    {
+        get
+        {
+            if (_paperSprite == null)
+                _paperSprite = Resources.Load<Sprite>("paper_cream");
+            return _paperSprite;
+        }
+    }
+
+    private static Sprite WaveSprite
+    {
+        get
+        {
+            if (_waveSprite == null)
+                _waveSprite = Resources.Load<Sprite>("wave_band");
+            return _waveSprite;
+        }
+    }
+
+    // ボタンに角丸紺のスプライトを付ける（9-slice）。文字色は変えない。
+    private static void ApplyNavyButton(Button button)
+    {
+        if (button == null || BtnNavySprite == null)
+            return;
+        Image img = button.GetComponent<Image>();
+        if (img == null)
+            return;
+        img.sprite = BtnNavySprite;
+        img.type = Image.Type.Sliced;
+        img.color = Color.white;
+    }
+
+    // パネルの内側に青海波の帯を付ける。枠からはみ出さないよう、端から20px内側に置く。
+    private static void AddWaveBand(Transform panel, float panelW, float panelH)
+    {
+        if (panel == null || WaveSprite == null)
+            return;
+        float margin = 20f;
+        float bandH = 56f;
+        GameObject go = new GameObject("WaveBand", typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(panel, false);
+        Image img = go.GetComponent<Image>();
+        img.sprite = WaveSprite;
+        img.color = Color.white;
+        img.raycastTarget = false;
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0f, 1f);
+        rt.anchorMax = new Vector2(0f, 1f);
+        rt.pivot = new Vector2(0f, 1f);
+        rt.anchoredPosition = new Vector2(margin, -(panelH - margin - bandH));
+        rt.sizeDelta = new Vector2(panelW - margin * 2f, bandH);
+    }
     private Text _pauseTimeText;
     private Text _pauseScoreText;
     private Text _pauseComboText;
@@ -98,6 +167,10 @@ public class UIManager : MonoBehaviour
             restartButton.onClick.AddListener(OnRestartButtonClicked);
         if (titleButton != null)
             titleButton.onClick.AddListener(OnTitleButtonClicked);
+
+        // リザルトのボタンに角丸紺のスプライトを付ける
+        ApplyNavyButton(restartButton);
+        ApplyNavyButton(titleButton);
 
         // 初期状態でミス表示・時間表示を即座にUIへ適用
         if (GameManager.Instance != null)
@@ -635,7 +708,14 @@ public class UIManager : MonoBehaviour
         if (_pauseRoot == null)
             BuildPausePanel();
         RefreshPauseInfo();
-        RestoreHudVisibility();
+        // ポーズ中は HUD を隠す（TIME・SCORE・COMBO はパネルの中に表示する。
+        // パネルの後ろで HUD が切れて見えるのを避ける。再開時は HidePausePanel が戻す）
+        if (timeText != null)
+            timeText.gameObject.SetActive(false);
+        if (scoreText != null)
+            scoreText.gameObject.SetActive(false);
+        if (comboText != null)
+            comboText.gameObject.SetActive(false);
         _pauseRoot.SetActive(true);
     }
 
@@ -745,7 +825,7 @@ public class UIManager : MonoBehaviour
         rootRt.sizeDelta = Vector2.zero;
         Image dim = _pauseRoot.GetComponent<Image>();
         dim.sprite = PauseWhiteSprite;
-        dim.color = new Color(0f, 0f, 0f, 0.4f);
+        dim.color = new Color(0f, 0f, 0f, 0.55f);
 
         // 紺の枠（クリームのパネルより少し大きくして縁にする）
         GameObject frame = new GameObject("Frame", typeof(RectTransform), typeof(Image));
@@ -770,8 +850,19 @@ public class UIManager : MonoBehaviour
         panelRt.anchoredPosition = Vector2.zero;
         panelRt.sizeDelta = new Vector2(1200f, 900f);
         Image panelImg = panel.GetComponent<Image>();
-        panelImg.sprite = PauseWhiteSprite;
-        panelImg.color = _pauseCream;
+        if (PaperSprite != null)
+        {
+            panelImg.sprite = PaperSprite;
+            panelImg.type = Image.Type.Tiled;
+            panelImg.color = Color.white;
+        }
+        else
+        {
+            panelImg.sprite = PauseWhiteSprite;
+            panelImg.color = _pauseCream;
+        }
+        // 青海波の帯（枠の内側に収める）
+        AddWaveBand(panel.transform, 1200f, 900f);
 
         // 紺の見出しバー（HowTo の表の見出しと同じ色）
         GameObject headerBar = new GameObject("HeaderBar", typeof(RectTransform), typeof(Image));
@@ -852,8 +943,17 @@ public class UIManager : MonoBehaviour
         GameObject go = new GameObject(name, typeof(Image));
         go.transform.SetParent(parent, false);
         Image img = go.GetComponent<Image>();
-        img.sprite = PauseWhiteSprite;
-        img.color = _pauseNavy;
+        if (BtnNavySprite != null)
+        {
+            img.sprite = BtnNavySprite;
+            img.type = Image.Type.Sliced;
+            img.color = Color.white;
+        }
+        else
+        {
+            img.sprite = PauseWhiteSprite;
+            img.color = _pauseNavy;
+        }
         RectTransform rt = go.GetComponent<RectTransform>();
         rt.anchorMin = new Vector2(0f, 1f);
         rt.anchorMax = new Vector2(0f, 1f);
