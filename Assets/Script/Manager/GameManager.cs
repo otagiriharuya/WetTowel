@@ -15,19 +15,9 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
 
-    [SerializeField] private float initialTime = 60f; // 初期制限時間（秒）
-    [SerializeField] private float maxTime = 99f; // 制限時間の最大値（上限を設定してオーバーフロー防止）
-    [SerializeField] private int targetScoreForTimeAttack = 5000; // タイムアタックの目標スコア
-    [SerializeField] private float easyStartTimeBonus = 20f; // EASYの初期時間ボーナス
-    [SerializeField] private float hardStartTimeBonus = -15f; // HARDの初期時間ペナルティ
-    [SerializeField] private float perfectTimeBonus = 2.0f; // PERFECT時の時間回復
-    [SerializeField] private float bonusPerfectTimeBonus = 3.0f; // ボーナスキャラPERFECT時の追加時間回復（秒、STANDARDのみ）
-    [SerializeField] private float missTimePenalty = -2.0f; // ミス時の時間減少
-    [SerializeField] private int angerScorePenalty = 500; // 怒り退場のスコア減少
-    [SerializeField] private float angerTimePenalty = 5.0f; // 怒り退場の時間減少
-    [SerializeField] private int endlessMissLimit = 3; // エンドレスの終了ミス回数
-    [SerializeField] private float endlessRampSeconds = 120f; // エンドレスがHARD相当まで上がる時間
-    [SerializeField] private float endlessInitialTime = 999f; // エンドレスの初期時間
+    // 数値設定は GameBalance（Assets/Resources/GameBalance.asset）にまとめた。
+    // ここに数値を持たないので、Inspectorで変えて競合することはない。
+    private GameBalance Balance => GameBalance.Instance;
 
     [SerializeField] private bool showDebugLog = true; // デバッグログの表示切り替え
 
@@ -68,7 +58,7 @@ public class GameManager : MonoBehaviour
     public string CurrentDifficulty => _currentDifficulty;
     public GameState CurrentState => _currentState;
     public float ElapsedTimeForTimeAttack => _elapsedTimeForTimeAttack;
-    public int TargetScoreForTimeAttack => targetScoreForTimeAttack;
+    public int TargetScoreForTimeAttack => Balance.targetScoreForTimeAttack;
 
     // 集計結果プロパティ
     public int PerfectCount => _perfectCount;
@@ -137,8 +127,8 @@ public class GameManager : MonoBehaviour
     {
         if (_currentMode != "ENDLESS")
             return 0f;
-        // endlessRampSeconds かけてマックス（HARD相当）へ到達する
-        return Mathf.Clamp01(_playTimer / endlessRampSeconds);
+        // Balance.endlessRampSeconds かけてマックス（HARD相当）へ到達する
+        return Mathf.Clamp01(_playTimer / Balance.endlessRampSeconds);
     }
 
     // 一時停止状態の切替（UIManager のポーズ機能から呼ぶ）
@@ -185,17 +175,17 @@ public class GameManager : MonoBehaviour
         }
         else if (_currentMode == "ENDLESS")
         {
-            _currentTime = endlessInitialTime; // エンドレスは時間制限なし
+            _currentTime = Balance.endlessInitialTime; // エンドレスは時間制限なし
         }
         else
         {
             // スタンダード・スコアアタックの初期時間
             if (_currentDifficulty == "EASY")
-                _currentTime = initialTime + easyStartTimeBonus;
+                _currentTime = Balance.initialTime + Balance.easyStartTimeBonus;
             else if (_currentDifficulty == "HARD")
-                _currentTime = initialTime + hardStartTimeBonus;
+                _currentTime = Balance.initialTime + Balance.hardStartTimeBonus;
             else
-                _currentTime = initialTime;
+                _currentTime = Balance.initialTime;
         }
 
         OnTimeChanged?.Invoke(_currentMode == "TIME ATTACK" ? _elapsedTimeForTimeAttack : _currentTime);
@@ -240,7 +230,7 @@ public class GameManager : MonoBehaviour
                 OnMissChanged?.Invoke(_missCount);
 
                 // エンドレスモードでミスが上限に達した場合の終了判定
-                if (_currentMode == "ENDLESS" && _missCount >= endlessMissLimit)
+                if (_currentMode == "ENDLESS" && _missCount >= Balance.endlessMissLimit)
                 {
                     EndGame(false);
                     return;
@@ -265,16 +255,16 @@ public class GameManager : MonoBehaviour
         {
             if (eval == CustomerEvaluation.Perfect)
             {
-                AddTime(perfectTimeBonus + (isBonusPerfect ? bonusPerfectTimeBonus : 0f));
+                AddTime(Balance.perfectTimeBonus + (isBonusPerfect ? Balance.bonusPerfectTimeBonus : 0f));
             }
             else if (eval == CustomerEvaluation.Miss)
             {
-                AddTime(missTimePenalty);
+                AddTime(Balance.missTimePenalty);
             }
         }
 
         // タイムアタックのクリア条件チェック（目標スコア到達）
-        if (_currentMode == "TIME ATTACK" && _currentScore >= targetScoreForTimeAttack)
+        if (_currentMode == "TIME ATTACK" && _currentScore >= Balance.targetScoreForTimeAttack)
         {
             EndGame(true); // クリア！
             return;
@@ -290,7 +280,7 @@ public class GameManager : MonoBehaviour
         if (_currentState != GameState.Playing || _currentMode == "ENDLESS" || _currentMode == "TIME ATTACK")
             return;
 
-        _currentTime = Mathf.Clamp(_currentTime + seconds, 0f, maxTime);
+        _currentTime = Mathf.Clamp(_currentTime + seconds, 0f, Balance.maxTime);
         OnTimeChanged?.Invoke(_currentTime);
     }
 
@@ -303,7 +293,7 @@ public class GameManager : MonoBehaviour
         _comboCount = 0; // コンボリセット
         OnComboChanged?.Invoke(_comboCount);
 
-        _currentScore = Mathf.Max(0, _currentScore - angerScorePenalty);
+        _currentScore = Mathf.Max(0, _currentScore - Balance.angerScorePenalty);
         OnScoreChanged?.Invoke(_currentScore);
 
         _missCount++;
@@ -311,7 +301,7 @@ public class GameManager : MonoBehaviour
         OnMissChanged?.Invoke(_missCount);
         AudioManager.Instance?.PlayMiss();
 
-        if (_currentMode == "ENDLESS" && _missCount >= endlessMissLimit)
+        if (_currentMode == "ENDLESS" && _missCount >= Balance.endlessMissLimit)
         {
             EndGame(false);
             return;
@@ -319,7 +309,7 @@ public class GameManager : MonoBehaviour
 
         if (_currentMode != "ENDLESS" && _currentMode != "TIME ATTACK")
         {
-            AddTime(-angerTimePenalty);
+            AddTime(-Balance.angerTimePenalty);
         }
     }
 

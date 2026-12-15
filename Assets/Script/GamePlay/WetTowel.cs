@@ -11,10 +11,10 @@ public enum WetTowelState
 
 public class WetTowel : MonoBehaviour
 {
-    [SerializeField] private float currentTemperature = 50f; // 現在の温度（0〜100）
-    [SerializeField] private WetTowelState currentState = WetTowelState.Normal; // 現在の状態
-    [SerializeField] private float burntTemperature = 100f; // この温度以上で焦げる
-    [SerializeField] private float frozenTemperature = 0f; // この温度以下でカチコチになる
+    // 実行中の状態。Inspectorには出さない（初期温度は50℃）
+    private float currentTemperature = 50f;
+    private WetTowelState currentState = WetTowelState.Normal;
+    // 焦げる／カチコチになる温度は GameBalance にまとめた（説明文と食い違わないように）
 
     [SerializeField] private SpriteRenderer spriteRenderer; // スプライト描画コンポーネント
     [SerializeField] private Color coldColor = Color.cyan; // 極冷時のマスク色（0）
@@ -56,7 +56,7 @@ public class WetTowel : MonoBehaviour
         if (currentState != WetTowelState.Normal)
             return; // 既に失敗作の場合は温度変化を停止
 
-        currentTemperature = Mathf.Clamp(currentTemperature + delta, frozenTemperature, burntTemperature);
+        currentTemperature = Mathf.Clamp(currentTemperature + delta, GameBalance.Instance.frozenTemperature, GameBalance.Instance.burntTemperature);
         UpdateStateAndVisual();
     }
 
@@ -64,13 +64,13 @@ public class WetTowel : MonoBehaviour
     private void UpdateStateAndVisual()
     {
         // 限界値による状態遷移チェック
-        if (currentTemperature >= burntTemperature)
+        if (currentTemperature >= GameBalance.Instance.burntTemperature)
         {
             currentState = WetTowelState.Burnt;
             if (showDebugLog)
                 Debug.LogWarning($"<color=red>【状態変更】</color> {gameObject.name} が焦げました！");
         }
-        else if (currentTemperature <= frozenTemperature)
+        else if (currentTemperature <= GameBalance.Instance.frozenTemperature)
         {
             currentState = WetTowelState.Frozen;
             if (showDebugLog)

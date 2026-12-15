@@ -7,6 +7,9 @@ using UnityEngine.UI;
 
 public class UIManager : MonoBehaviour
 {
+    // 数値設定は GameBalance にまとめた（Inspectorには置かない）
+    private GameBalance Balance => GameBalance.Instance;
+
     [SerializeField] private Text timeText; // 制限時間テキスト
     [SerializeField] private Text scoreText; // スコアテキスト
     [SerializeField] private Text comboText; // コンボテキスト
@@ -29,7 +32,6 @@ public class UIManager : MonoBehaviour
 
     [SerializeField] private Color normalTimeColor = Color.white; // 通常時のタイマー文字色
     [SerializeField] private Color warningTimeColor = Color.red; // 残り時間わずか（10秒以下）の文字色
-    [SerializeField] private float warningThreshold = 10f; // 警告演出を始める秒数
 
     [SerializeField] private SceneNavigator sceneNavigator;
 
@@ -269,7 +271,7 @@ public class UIManager : MonoBehaviour
             timeText.text = $"TIME: {displayTime}";
 
             // 残り時間わずかで赤字化＆拡大アピール（DOTween）
-            if (timeValue <= warningThreshold && timeValue > 0)
+            if (timeValue <= Balance.warningThreshold && timeValue > 0)
             {
                 timeText.color = warningTimeColor;
                 timeText.transform.DOKill();

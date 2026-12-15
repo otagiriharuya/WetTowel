@@ -3,9 +3,11 @@ using DG.Tweening;
 
 public class WetTowelStockSpawner : MonoBehaviour
 {
+    // 数値設定は GameBalance にまとめた（Inspectorには置かない）
+    private GameBalance Balance => GameBalance.Instance;
+
     [SerializeField] private GameObject wetTowelPrefab; // 生成するおしぼりのプレハブ
     [SerializeField] private Transform spawnParent; // 生成先
-    [SerializeField] private float spawnZOffset = -0.1f; // ドラッグ中に前面へ表示するためのZ軸オフセット
 
     [SerializeField] private bool showDebugLog = true; // デバッグログの表示切り替え
 
@@ -26,7 +28,7 @@ public class WetTowelStockSpawner : MonoBehaviour
             return null;
 
         // カーソルのワールド位置に、Z軸を手前にずらして生成
-        Vector3 spawnPos = new Vector3(worldPos.x, worldPos.y, transform.position.z + spawnZOffset);
+        Vector3 spawnPos = new Vector3(worldPos.x, worldPos.y, transform.position.z + Balance.spawnZOffset);
 
         _currentDraggedObject = Instantiate(wetTowelPrefab, spawnPos, Quaternion.identity, spawnParent);
         _currentDraggableItem = _currentDraggedObject.GetComponent<DraggableItem>();

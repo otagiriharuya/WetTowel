@@ -7,9 +7,17 @@ public class MachineUnlockManager : MonoBehaviour
     [System.Serializable]
     public class UnlockData
     {
-        public int thresholdScore; // 解放に必要なスコア
         public GameObject targetMachine; // 解放する設備
-        public bool isUnlocked = false; // 解放済みフラグ
+        [System.NonSerialized] public bool isUnlocked = false; // 解放済みフラグ（実行中の状態。Inspectorには出さない）
+    }
+
+    // 解放に必要なスコアは GameBalance にまとめた（説明文と食い違わないように）。
+    // 設備の名前で保冷庫か保温庫かを分ける。
+    private int ThresholdScore(UnlockData setting)
+    {
+        if (setting.targetMachine != null && setting.targetMachine.name.Contains("Cooler"))
+            return GameBalance.Instance.coolerUnlockScore;
+        return GameBalance.Instance.warmerUnlockScore;
     }
 
     [SerializeField] private List<UnlockData> unlockSettings = new List<UnlockData>(); // 解放されている設備
@@ -44,7 +52,7 @@ public class MachineUnlockManager : MonoBehaviour
         foreach (var setting in unlockSettings)
         {
             // 未解放かつ、現在のスコアが閾値を超えている場合
-            if (!setting.isUnlocked && currentScore >= setting.thresholdScore)
+            if (!setting.isUnlocked && currentScore >= ThresholdScore(setting))
                 UnlockMachine(setting);
         }
     }
@@ -65,7 +73,7 @@ public class MachineUnlockManager : MonoBehaviour
             targetTransform.DOScale(Vector3.one, 0.4f).SetEase(Ease.OutBack);
 
             if (showDebugLog)
-                Debug.Log($"<color=magenta>【設備解放！】</color> スコア {setting.thresholdScore} 達成により '{setting.targetMachine.name}' が解放されました！");
+                Debug.Log($"<color=magenta>【設備解放！】</color> スコア {ThresholdScore(setting)} 達成により '{setting.targetMachine.name}' が解放されました！");
         }
     }
 }

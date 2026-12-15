@@ -12,9 +12,10 @@ public enum TargetType
 
 public class DropTarget : MonoBehaviour
 {
+    // 数値設定は GameBalance にまとめた（Inspectorには置かない）
+    private GameBalance Balance => GameBalance.Instance;
+
     [SerializeField] private TargetType targetType = TargetType.WarmerSlot;
-    [SerializeField] private float temperatureChangeRate = 10f; // 1秒あたりの温度変化量（＋または−）
-    [SerializeField] private float snapDuration = 0.15f; // スナップにかかる時間
     [SerializeField] private GameObject steamRoot; // 保温庫の湯気（おしぼりがセットされている時だけ表示）
 
     [SerializeField] private bool showDebugLog = true; // デバッグログの表示切り替え
@@ -30,11 +31,11 @@ public class DropTarget : MonoBehaviour
         {
             if (targetType == TargetType.WarmerSlot)
             {
-                _mountedWetTowel.ChangeTemperature(temperatureChangeRate * Time.deltaTime);
+                _mountedWetTowel.ChangeTemperature(Balance.temperatureChangeRate * Time.deltaTime);
             }
             else if (targetType == TargetType.CoolerSlot)
             {
-                _mountedWetTowel.ChangeTemperature(-temperatureChangeRate * Time.deltaTime);
+                _mountedWetTowel.ChangeTemperature(-Balance.temperatureChangeRate * Time.deltaTime);
             }
         }
 
@@ -108,7 +109,7 @@ public class DropTarget : MonoBehaviour
 
         wetTowel.transform.DOKill();
         transform.DOKill();
-        wetTowel.transform.DOMove(transform.position, snapDuration).SetEase(Ease.OutQuad); // 枠の中心へ滑らかにスナップ移動
+        wetTowel.transform.DOMove(transform.position, Balance.snapDuration).SetEase(Ease.OutQuad); // 枠の中心へ滑らかにスナップ移動
 
         // 「カチッ」とはまったような打撃感演出（パンチスケール）
         transform.DOPunchScale(new Vector3(0.1f, 0.1f, 0), 0.15f, 10, 1f);

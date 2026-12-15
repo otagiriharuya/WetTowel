@@ -4,8 +4,9 @@ using DG.Tweening;
 
 public class DraggableItem : MonoBehaviour
 {
-    [SerializeField] private float returnDuration = 0.25f; // 元の位置またはストックへ戻る時間
-    [SerializeField] private float dropDetectRadius = 0.5f; // ドロップ先を検知する半径
+    // 数値設定は GameBalance にまとめた（Inspectorには置かない）
+    private GameBalance Balance => GameBalance.Instance;
+
 
     [SerializeField] private bool showDebugLog = true; // デバッグログの表示切り替え
 
@@ -72,7 +73,7 @@ public class DraggableItem : MonoBehaviour
             Debug.Log($"<color=yellow>【ドラッグ終了】</color> {gameObject.name} | 離した位置: {transform.position}");
 
         // 離した位置の周辺にある DropTarget を検索（自身のColliderは除外）
-        Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, dropDetectRadius);
+        Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, Balance.dropDetectRadius);
         DropTarget selectedTarget = null;
         WetTowel myWetTowel = GetComponent<WetTowel>();
 
@@ -179,7 +180,7 @@ public class DraggableItem : MonoBehaviour
                 Debug.Log($"<color=red>【生成キャンセル】</color> {gameObject.name} をストック位置へ戻して削除します。");
 
             // キャンセル時はスポナーの元の中心位置に吸い込まれるように消滅
-            _activeSequence.Append(transform.DOMove(_stockSpawnPosition, returnDuration).SetEase(Ease.OutCubic))
+            _activeSequence.Append(transform.DOMove(_stockSpawnPosition, Balance.returnDuration).SetEase(Ease.OutCubic))
                            .Append(transform.DOScale(Vector3.zero, 0.15f).SetEase(Ease.InBack))
                            .OnComplete(() => Destroy(gameObject));
         }
@@ -189,7 +190,7 @@ public class DraggableItem : MonoBehaviour
                 Debug.Log($"<color=orange>【位置リセット】</color> {gameObject.name} を元の枠へ戻します。");
 
             // 位置リセット時は元の位置に戻す
-            _activeSequence.Append(transform.DOMove(_startPosition, returnDuration).SetEase(Ease.OutCubic))
+            _activeSequence.Append(transform.DOMove(_startPosition, Balance.returnDuration).SetEase(Ease.OutCubic))
                            .OnComplete(() =>
                            {
                                // 元の場所にあったDropTargetを再取得して再セット

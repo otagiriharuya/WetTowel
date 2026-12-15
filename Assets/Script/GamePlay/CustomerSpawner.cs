@@ -5,49 +5,17 @@ using DG.Tweening;
 
 public class CustomerSpawner : MonoBehaviour
 {
+    // 数値設定は GameBalance にまとめた（Inspectorには置かない）
+    private GameBalance Balance => GameBalance.Instance;
+
     [SerializeField] private GameObject customerPrefab;  // 客のプレハブ
     [SerializeField] private Transform spawnPoint; // 客が生成される初期位置
     [SerializeField] private Transform[] counterSeats; // 客が着席するカウンター位置
 
-    [SerializeField] private float baseMinSpawnInterval = 3f; // 次の客が来る最小時間
-    [SerializeField] private float baseMaxSpawnInterval = 6f; // 次の客が来る最大時間
-    [SerializeField] private float baseMoveDuration = 1.2f; // 移動時間
 
-    [SerializeField] private float minTargetTemp = 20f; // 最低要求温度
-    [SerializeField] private float maxTargetTemp = 85f; // 最高要求温度
-    [SerializeField] private float minPatienceTime = 10f; // 最短我慢時間
-    [SerializeField] private float maxPatienceTime = 20f; // 最長我慢時間
-    [SerializeField] private float patiencePerDegree = 0.2f; // 要求温度が常温から1℃離れるごとに増える我慢時間
-    [SerializeField] private float roomTemperature = 50f; // 常温
-    [SerializeField] private float easySpawnIntervalMultiplier = 1.3f; // EASYの客生成間隔の倍率（ゆっくり）
-    [SerializeField] private float hardSpawnIntervalMultiplier = 0.7f; // HARDの客生成間隔の倍率（ハイペース）
-    [SerializeField] private float easyMoveDurationMultiplier = 1.2f; // EASYの移動時間の倍率
-    [SerializeField] private float hardMoveDurationMultiplier = 0.75f; // HARDの移動時間の倍率
-    [SerializeField] private float firstSpawnMinWait = 0.2f; // 最初の客までの最短待ち時間
-    [SerializeField] private float firstSpawnMaxWait = 0.5f; // 最初の客までの最長待ち時間
-    [SerializeField] private float endlessMinIntervalFactor = 0.5f; // エンドレス進行MAX時の生成間隔（最小）の倍率
-    [SerializeField] private float endlessMaxIntervalFactor = 0.6f; // エンドレス進行MAX時の生成間隔（最大）の倍率
-    [SerializeField] private float endlessMinPatienceFactor = 0.7f; // エンドレス進行MAX時の我慢時間の下限倍率
 
-    // 客タイプごとの出現率・我慢時間倍率・スコア倍率（Inspectorで調整可）
-    [System.Serializable]
-    public class CustomerTypeSettings
-    {
-        public float spawnWeight = 25f; // 出現率の重み
-        public float patienceMultiplier = 1f; // 我慢時間倍率
-        public float scoreMultiplier = 1f; // スコア倍率
-    }
-    [SerializeField] private CustomerTypeSettings hurriedType = new CustomerTypeSettings { spawnWeight = 25f, patienceMultiplier = 0.65f, scoreMultiplier = 1.5f };
-    [SerializeField] private CustomerTypeSettings normalType = new CustomerTypeSettings { spawnWeight = 50f, patienceMultiplier = 1f, scoreMultiplier = 1f };
-    [SerializeField] private CustomerTypeSettings relaxedType = new CustomerTypeSettings { spawnWeight = 25f, patienceMultiplier = 1.5f, scoreMultiplier = 0.8f };
-    [SerializeField] private CustomerTypeSettings bonusType = new CustomerTypeSettings { spawnWeight = 5f, patienceMultiplier = 0.5f, scoreMultiplier = 3f };
 
     // スポーン制御：提供可能な客の人数で次の客までの間隔を変える
-    [SerializeField] private int guaranteedServableCount = 2; // この人数未満なら次の客がすぐ来る
-    [SerializeField] private float quickMinWait = 1.5f; // 即来店の最短待ち時間（秒）
-    [SerializeField] private float quickMaxWait = 2.5f; // 即来店の最長待ち時間（秒）
-    [SerializeField] private int crowdedServableCount = 4; // この人数以上で間隔を伸ばす
-    [SerializeField] private float crowdedIntervalMultiplier = 1.5f; // 混雑時の間隔倍率
 
     [SerializeField] private bool showDebugLog = true; // デバッグログの表示切り替え
 
@@ -73,37 +41,37 @@ public class CustomerSpawner : MonoBehaviour
             // 最初の生成時は待ち時間をほぼゼロ（0.2秒〜0.5秒程度）にしてすぐに客を呼び出す
             if (_isFirstSpawn)
             {
-                waitTime = Random.Range(firstSpawnMinWait, firstSpawnMaxWait);
+                waitTime = Random.Range(Balance.firstSpawnMinWait, Balance.firstSpawnMaxWait);
                 _isFirstSpawn = false;
             }
             else
             {
                 // 提供可能な客が少ないときは次の客がすぐ来る（待たせない）
                 int servableCount = CountServableCustomers();
-                if (servableCount < guaranteedServableCount)
+                if (servableCount < Balance.guaranteedServableCount)
                 {
-                    waitTime = Random.Range(quickMinWait, quickMaxWait);
+                    waitTime = Random.Range(Balance.quickMinWait, Balance.quickMaxWait);
                 }
                 else
                 {
                     // 難易度やモードに応じた動的なスポーン間隔の調整
                     float intervalMultiplier = GetDifficultyIntervalMultiplier();
-                    float currentMinInterval = baseMinSpawnInterval * intervalMultiplier;
-                    float currentMaxInterval = baseMaxSpawnInterval * intervalMultiplier;
+                    float currentMinInterval = Balance.baseMinSpawnInterval * intervalMultiplier;
+                    float currentMaxInterval = Balance.baseMaxSpawnInterval * intervalMultiplier;
 
                     // エンドレスモードの追加補正
                     if (GameManager.Instance != null && GameManager.Instance.CurrentMode == "ENDLESS")
                     {
                         float progress = GameManager.Instance.GetEndlessDifficultyProgress(); // 0.0 -> 1.0
-                        currentMinInterval = Mathf.Lerp(currentMinInterval, currentMinInterval * endlessMinIntervalFactor, progress);
-                        currentMaxInterval = Mathf.Lerp(currentMaxInterval, currentMaxInterval * endlessMaxIntervalFactor, progress);
+                        currentMinInterval = Mathf.Lerp(currentMinInterval, currentMinInterval * Balance.endlessMinIntervalFactor, progress);
+                        currentMaxInterval = Mathf.Lerp(currentMaxInterval, currentMaxInterval * Balance.endlessMaxIntervalFactor, progress);
                     }
 
                     // 提供可能な客が多いときは間隔を伸ばす（増えすぎ・帰宅を抑える）
-                    if (servableCount >= crowdedServableCount)
+                    if (servableCount >= Balance.crowdedServableCount)
                     {
-                        currentMinInterval *= crowdedIntervalMultiplier;
-                        currentMaxInterval *= crowdedIntervalMultiplier;
+                        currentMinInterval *= Balance.crowdedIntervalMultiplier;
+                        currentMaxInterval *= Balance.crowdedIntervalMultiplier;
                     }
 
                     waitTime = Random.Range(currentMinInterval, currentMaxInterval);
@@ -139,9 +107,9 @@ public class CustomerSpawner : MonoBehaviour
 
         string diff = GameManager.Instance.CurrentDifficulty;
         if (diff == "EASY")
-            return easySpawnIntervalMultiplier; // 生成間隔を少し広げる（ゆっくり）
+            return Balance.easySpawnIntervalMultiplier; // 生成間隔を少し広げる（ゆっくり）
         if (diff == "HARD")
-            return hardSpawnIntervalMultiplier; // 生成間隔を短くする（ハイペース）
+            return Balance.hardSpawnIntervalMultiplier; // 生成間隔を短くする（ハイペース）
         return 1.0f; // NORMAL
     }
 
@@ -149,14 +117,14 @@ public class CustomerSpawner : MonoBehaviour
     private float GetDifficultyMoveDuration()
     {
         if (GameManager.Instance == null)
-            return baseMoveDuration;
+            return Balance.baseMoveDuration;
 
         string diff = GameManager.Instance.CurrentDifficulty;
         if (diff == "EASY")
-            return baseMoveDuration * easyMoveDurationMultiplier;
+            return Balance.baseMoveDuration * Balance.easyMoveDurationMultiplier;
         if (diff == "HARD")
-            return baseMoveDuration * hardMoveDurationMultiplier;
-        return baseMoveDuration;
+            return Balance.baseMoveDuration * Balance.hardMoveDurationMultiplier;
+        return Balance.baseMoveDuration;
     }
 
     // 提供可能な客（着席済み・未提供）の人数を数える
@@ -176,12 +144,12 @@ public class CustomerSpawner : MonoBehaviour
     // 客タイプを重み付きランダムで決める
     private CustomerType PickCustomerType(out CustomerTypeSettings settings)
     {
-        float total = hurriedType.spawnWeight + normalType.spawnWeight + relaxedType.spawnWeight + bonusType.spawnWeight;
+        float total = Balance.hurriedType.spawnWeight + Balance.normalType.spawnWeight + Balance.relaxedType.spawnWeight + Balance.bonusType.spawnWeight;
         float roll = Random.Range(0f, total);
-        if ((roll -= hurriedType.spawnWeight) < 0f) { settings = hurriedType; return CustomerType.Hurried; }
-        if ((roll -= normalType.spawnWeight) < 0f) { settings = normalType; return CustomerType.Normal; }
-        if ((roll -= relaxedType.spawnWeight) < 0f) { settings = relaxedType; return CustomerType.Relaxed; }
-        settings = bonusType; return CustomerType.Bonus;
+        if ((roll -= Balance.hurriedType.spawnWeight) < 0f) { settings = Balance.hurriedType; return CustomerType.Hurried; }
+        if ((roll -= Balance.normalType.spawnWeight) < 0f) { settings = Balance.normalType; return CustomerType.Normal; }
+        if ((roll -= Balance.relaxedType.spawnWeight) < 0f) { settings = Balance.relaxedType; return CustomerType.Relaxed; }
+        settings = Balance.bonusType; return CustomerType.Bonus;
     }
 
     // ランダムに空き席のインデックスを取得
@@ -222,18 +190,18 @@ public class CustomerSpawner : MonoBehaviour
             _seatOccupants[seatIndex] = customer;
 
             // パラメーターのランダム設定
-            float randomTemp = Random.Range(minTargetTemp, maxTargetTemp);
-            float patience = Random.Range(minPatienceTime, maxPatienceTime);
+            float randomTemp = Random.Range(Balance.minTargetTemp, Balance.maxTargetTemp);
+            float patience = Random.Range(Balance.minPatienceTime, Balance.maxPatienceTime);
 
             // エンドレスモードの場合は進捗に応じて我慢時間を短縮（EASY -> HARD）
             if (GameManager.Instance != null && GameManager.Instance.CurrentMode == "ENDLESS")
             {
                 float progress = GameManager.Instance.GetEndlessDifficultyProgress();
-                patience = Mathf.Lerp(maxPatienceTime, minPatienceTime * endlessMinPatienceFactor, progress);
+                patience = Mathf.Lerp(Balance.maxPatienceTime, Balance.minPatienceTime * Balance.endlessMinPatienceFactor, progress);
             }
 
             // 要求温度が常温から離れるほど、温度調整に時間がかかる分だけ我慢時間を延ばす
-            patience += Mathf.Abs(randomTemp - roomTemperature) * patiencePerDegree;
+            patience += Mathf.Abs(randomTemp - Balance.roomTemperature) * Balance.patiencePerDegree;
 
             // 客タイプを決めて、我慢時間・スコアにタイプ倍率を掛ける
             CustomerTypeSettings typeSettings;

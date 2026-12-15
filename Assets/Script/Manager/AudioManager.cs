@@ -5,8 +5,9 @@ public class AudioManager : MonoBehaviour
 {
     public static AudioManager Instance { get; private set; }
 
-    [SerializeField] private float bgmVolume = 0.35f; // BGMの音量
-    [SerializeField] private float seVolume = 0.8f; // 効果音の音量
+    // 現在の音量（実行中の状態）。初期値は GameBalance、保存があればそちらを使う
+    private float bgmVolume;
+    private float seVolume;
 
     private AudioSource _bgmSource;
     private AudioSource _seSource;
@@ -89,9 +90,9 @@ public class AudioManager : MonoBehaviour
         _seSource.playOnAwake = false;
         _seSource.volume = seVolume;
 
-        // 保存された音量を読み込む（未保存時は Inspector の初期値のまま）
-        bgmVolume = PlayerPrefs.GetFloat("Setting_BgmVolume", bgmVolume);
-        seVolume = PlayerPrefs.GetFloat("Setting_SeVolume", seVolume);
+        // 保存された音量を読み込む（未保存時は GameBalance の初期値）
+        bgmVolume = PlayerPrefs.GetFloat("Setting_BgmVolume", GameBalance.Instance.defaultBgmVolume);
+        seVolume = PlayerPrefs.GetFloat("Setting_SeVolume", GameBalance.Instance.defaultSeVolume);
         _bgmSource.volume = bgmVolume;
         _seSource.volume = seVolume;
 

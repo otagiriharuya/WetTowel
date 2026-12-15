@@ -29,6 +29,7 @@ public class HowToPlayPanel : MonoBehaviour
 
     // Round25: ボタンとパネルの見た目（角丸ボタン・紙テクスチャ・紺バー）
     private static Sprite _btnCreamSprite;
+    private static Sprite _btnNavySprite;
     private static Sprite _paperSprite;
     private bool _restyled;
 
@@ -42,6 +43,16 @@ public class HowToPlayPanel : MonoBehaviour
         }
     }
 
+    private static Sprite BtnNavySprite
+    {
+        get
+        {
+            if (_btnNavySprite == null)
+                _btnNavySprite = Resources.Load<Sprite>("btn_navy");
+            return _btnNavySprite;
+        }
+    }
+
     private static Sprite PaperSprite
     {
         get
@@ -49,6 +60,19 @@ public class HowToPlayPanel : MonoBehaviour
             if (_paperSprite == null)
                 _paperSprite = Resources.Load<Sprite>("paper_cream");
             return _paperSprite;
+        }
+    }
+
+    // Round26: 青海波の帯（ポーズ・設定パネルと同じ）
+    private static Sprite _waveSprite;
+
+    private static Sprite WaveSprite
+    {
+        get
+        {
+            if (_waveSprite == null)
+                _waveSprite = Resources.Load<Sprite>("wave_band");
+            return _waveSprite;
         }
     }
 
@@ -66,22 +90,31 @@ public class HowToPlayPanel : MonoBehaviour
         img.color = Color.white;
     }
 
+    // 説明の数字は GameBalance から読む。値を変えれば説明も変わる。
+    private static GameBalance Balance => GameBalance.Instance;
+
+    // 整数なら小数点なしで出す（60、+2、-2 など）
+    private static string Num(float v)
+    {
+        return v == Mathf.Floor(v) ? ((int)v).ToString() : v.ToString("0.#");
+    }
+
     // ゲームの流れ＋客のタイプ（タイトル画面、4ページ）
-    private static readonly string[] FlowPages =
+    private static string[] FlowPages => new[]
     {
         "1. タオルの山からおしぼりを取る\n左下のタオルの山をドラッグする。",
-        "2. 温度を整える\n保温庫で温める。保冷庫で冷やす。\n100℃で焦げる。0℃でカチコチになる。\n焦げ・カチコチのおしぼりはゴミ箱へ捨てる。\n4000点で保冷庫が、7000点で保温庫が増える。",
+        $"2. 温度を整える\n保温庫で温める。保冷庫で冷やす。\n{Num(Balance.burntTemperature)}℃で焦げる。{Num(Balance.frozenTemperature)}℃でカチコチになる。\n焦げ・カチコチのおしぼりはゴミ箱へ捨てる。\n{Balance.coolerUnlockScore}点で保冷庫が、{Balance.warmerUnlockScore}点で保温庫が増える。",
         "3. 客に渡す\n吹き出しの温度に合わせる。\n温度が近いほど評価が高い。\n客の頭の横の我慢ゲージが0になると客は帰る。",
         "客のタイプ\n頭の上のマークでタイプがわかる。\n！はせっかち。ゲージの減りが速い。点が高い。\nマークなしはふつう。\n♪はのんびり。ゲージの減りが遅い。点が低い。\n★はボーナスキャラ。まれに来る。点が3倍。\n法被の色もマークと同じ色。"
     };
 
     // 各モードの説明（セレクト画面、4ページ）
-    private static readonly string[] RulesPages =
+    private static string[] RulesPages => new[]
     {
-        "STANDARD\n制限時間60秒（NORMAL）。難易度で変わる。\nPERFECTで+2秒、ミスで-2秒。\n我慢ゲージが0になると客は帰る。-500点、-5秒。\n時間切れで終了。",
-        "TIME ATTACK\n5000点でクリア。\nクリアまでの時間を計る。短いほど良い。\n難易度はHARD固定。",
-        "SCORE ATTACK\n制限時間45秒でできるだけ多く稼ぐ。\nPERFECTで+2秒、ミスで-2秒。\n難易度はHARD固定。",
-        "ENDLESS\n時間制限なし。\nミス3回で終了。\nミスは温度が合わない提供と、\n我慢切れで客が帰ること。\n時間がたつほど難しくなる。"
+        $"STANDARD\n制限時間{Num(Balance.initialTime)}秒（NORMAL）。難易度で変わる。\nPERFECTで+{Num(Balance.perfectTimeBonus)}秒、ミスで{Num(Balance.missTimePenalty)}秒。\n我慢ゲージが0になると客は帰る。-{Balance.angerScorePenalty}点、-{Num(Balance.angerTimePenalty)}秒。\n時間切れで終了。",
+        $"TIME ATTACK\n{Balance.targetScoreForTimeAttack}点でクリア。\nクリアまでの時間を計る。短いほど良い。\n難易度はHARD固定。",
+        $"SCORE ATTACK\n制限時間{Num(Balance.initialTime + Balance.hardStartTimeBonus)}秒でできるだけ多く稼ぐ。\nPERFECTで+{Num(Balance.perfectTimeBonus)}秒、ミスで{Num(Balance.missTimePenalty)}秒。\n難易度はHARD固定。",
+        $"ENDLESS\n時間制限なし。\nミス{Balance.endlessMissLimit}回で終了。\nミスは温度が合わない提供と、\n我慢切れで客が帰ること。\n時間がたつほど難しくなる。"
     };
 
     private string[] Pages => kind == PanelKind.Rules ? RulesPages : FlowPages;
@@ -148,27 +181,95 @@ public class HowToPlayPanel : MonoBehaviour
             frame.transform.SetSiblingIndex(panelTf.GetSiblingIndex());
         }
 
-        // 見出しの後ろに紺バーを置き、見出し文字をクリームにする
+        // Round26: 見出しバーをパネル最上部へ（ポーズ・設定パネルと同じ形）。
+        // パネルは 1500x1000 中央配置。見出しバーは上端から 110px、中心 y=+445。
         if (headingText != null)
         {
             GameObject bar = new GameObject("HeadingBar", typeof(RectTransform), typeof(Image));
             bar.transform.SetParent(panelTf, false);
             RectTransform barRt = bar.GetComponent<RectTransform>();
-            RectTransform headRt = headingText.transform as RectTransform;
-            barRt.anchorMin = headRt.anchorMin;
-            barRt.anchorMax = headRt.anchorMax;
-            barRt.pivot = headRt.pivot;
-            barRt.anchoredPosition = headRt.anchoredPosition;
-            barRt.sizeDelta = new Vector2(panelRt != null ? panelRt.sizeDelta.x : headRt.sizeDelta.x, 96f);
+            barRt.anchorMin = new Vector2(0.5f, 0.5f);
+            barRt.anchorMax = new Vector2(0.5f, 0.5f);
+            barRt.pivot = new Vector2(0.5f, 0.5f);
+            barRt.anchoredPosition = new Vector2(0f, 445f);
+            barRt.sizeDelta = new Vector2(panelRt != null ? panelRt.sizeDelta.x : 1500f, 110f);
             Image barImg = bar.GetComponent<Image>();
             barImg.sprite = _tableWhiteSprite;
             barImg.color = TableNavy;
+            barImg.raycastTarget = false;
             bar.transform.SetSiblingIndex(headingText.transform.GetSiblingIndex());
+
+            RectTransform headRt = headingText.transform as RectTransform;
+            headRt.anchorMin = new Vector2(0.5f, 0.5f);
+            headRt.anchorMax = new Vector2(0.5f, 0.5f);
+            headRt.pivot = new Vector2(0.5f, 0.5f);
+            headRt.anchoredPosition = new Vector2(0f, 445f);
+            headRt.sizeDelta = new Vector2(1300f, 110f);
             headingText.color = TableCream;
         }
 
-        ApplyCreamButton(prevButton, false);
-        ApplyCreamButton(nextButton, false);
+        // 青海波の帯を下の枠の内側へ（枠から飛び出さない位置）
+        if (WaveSprite != null)
+        {
+            GameObject wave = new GameObject("WaveBand", typeof(RectTransform), typeof(Image));
+            wave.transform.SetParent(panelTf, false);
+            RectTransform waveRt = wave.GetComponent<RectTransform>();
+            waveRt.anchorMin = new Vector2(0.5f, 0.5f);
+            waveRt.anchorMax = new Vector2(0.5f, 0.5f);
+            waveRt.pivot = new Vector2(0.5f, 0.5f);
+            waveRt.anchoredPosition = new Vector2(0f, -452f);
+            waveRt.sizeDelta = new Vector2(1460f, 56f);
+            Image waveImg = wave.GetComponent<Image>();
+            waveImg.sprite = WaveSprite;
+            waveImg.type = Image.Type.Simple;
+            waveImg.raycastTarget = false;
+            wave.transform.SetSiblingIndex(0);
+        }
+
+        // 前へ／次へを大きくし、青海波の帯の上に置く
+        if (prevButton != null)
+        {
+            RectTransform rt = prevButton.transform as RectTransform;
+            rt.anchoredPosition = new Vector2(135f, 124f);
+            rt.sizeDelta = new Vector2(190f, 64f);
+        }
+        if (nextButton != null)
+        {
+            RectTransform rt = nextButton.transform as RectTransform;
+            rt.anchoredPosition = new Vector2(-135f, 124f);
+            rt.sizeDelta = new Vector2(190f, 64f);
+        }
+        if (pageLabel != null)
+        {
+            RectTransform rt = pageLabel.transform as RectTransform;
+            rt.anchoredPosition = new Vector2(0f, 124f);
+            rt.sizeDelta = new Vector2(160f, 48f);
+        }
+        ApplyCreamButton(prevButton, true);
+        ApplyCreamButton(nextButton, true);
+
+        // ×ボタンをクリーム角丸＋紺の×にして、見出しバーの右端へ
+        Transform exitTf = transform.Find("ExitButton");
+        if (exitTf != null)
+        {
+            RectTransform exitRt = exitTf as RectTransform;
+            exitRt.anchorMin = new Vector2(0.5f, 0.5f);
+            exitRt.anchorMax = new Vector2(0.5f, 0.5f);
+            exitRt.pivot = new Vector2(0.5f, 0.5f);
+            exitRt.anchoredPosition = new Vector2(690f, 445f);
+            exitRt.sizeDelta = new Vector2(80f, 80f);
+            ApplyCreamButton(exitTf.GetComponent<Button>(), true);
+            Text exitText = exitTf.GetComponentInChildren<Text>(true);
+            if (exitText != null)
+            {
+                exitText.color = TableNavy;
+                // 80x80 に縮めたので、元の文字サイズ 70 のままだと行の高さで切れる
+                exitText.fontSize = 56;
+                exitText.verticalOverflow = VerticalWrapMode.Overflow;
+                exitText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            }
+            exitTf.SetAsLastSibling();
+        }
     }
 
     public void ShowPage(int pageIndex)
@@ -224,6 +325,8 @@ public class HowToPlayPanel : MonoBehaviour
         public int labelCol = 0;
         public TextAnchor[] aligns;
         public Color[,] cellColors;
+        public string[] illustrations; // Round26: 表の上に出す絵（Resources のスプライト名、1〜2枚）
+        public bool illustrationFrame; // 絵をゲーム中のスロットの枠（紺の角丸＋クリーム）付きで出す
     }
 
     // 今のページの表の定義を返す。表のないページはないが、念のため null もありうる。
@@ -239,15 +342,19 @@ public class HowToPlayPanel : MonoBehaviour
                         headers = new string[] { "場所", "操作" },
                         rows = new string[,] { { "左下のタオルの山", "ドラッグする" } },
                         colX = new float[] { 260f, 780f },
-                        colW = new float[] { 520f, 880f }
+                        colW = new float[] { 520f, 880f },
+                        illustrations = new string[] { "howto_stock" },
+                        illustrationFrame = true
                     };
                 case 1:
                     return new TableDef
                     {
                         headers = new string[] { "温度", "結果" },
-                        rows = new string[,] { { "100℃", "焦げる" }, { "0℃", "カチコチになる" }, { "焦げ・カチコチ", "ゴミ箱へ捨てる" } },
+                        rows = new string[,] { { Num(Balance.burntTemperature) + "℃", "焦げる" }, { Num(Balance.frozenTemperature) + "℃", "カチコチになる" }, { "焦げ・カチコチ", "ゴミ箱へ捨てる" } },
                         intro = "保温庫で温める。保冷庫で冷やす。",
-                        notes = "4000点で保冷庫が、7000点で保温庫が増える。",
+                        notes = $"{Balance.coolerUnlockScore}点で保冷庫が、{Balance.warmerUnlockScore}点で保温庫が増える。",
+                        illustrations = new string[] { "howto_warmer", "howto_cooler" },
+                        illustrationFrame = true,
                         colX = new float[] { 260f, 720f },
                         colW = new float[] { 460f, 940f },
                         cellColors = new Color[,] { { TableWarmRed, Color.clear }, { TableCoolBlue, Color.clear }, { Color.clear, Color.clear } }
@@ -258,6 +365,7 @@ public class HowToPlayPanel : MonoBehaviour
                         headers = new string[] { "見るもの", "どうする" },
                         rows = new string[,] { { "吹き出しの温度", "合わせる" }, { "温度の近さ", "近いほど評価が高い" }, { "我慢ゲージ", "0になると客は帰る" } },
                         notes = "我慢ゲージは客の頭の横。",
+                        illustrations = new string[] { "howto_customer" },
                         colX = new float[] { 260f, 760f },
                         colW = new float[] { 500f, 900f }
                     };
@@ -275,8 +383,8 @@ public class HowToPlayPanel : MonoBehaviour
                     return new TableDef
                     {
                         headers = new string[] { "条件", "結果" },
-                        rows = new string[,] { { "PERFECT", "+2秒" }, { "ミス", "-2秒" }, { "客が帰る", "-500点、-5秒" }, { "時間切れ", "終了" } },
-                        intro = "制限時間60秒（NORMAL）。難易度で変わる。",
+                        rows = new string[,] { { "PERFECT", "+" + Num(Balance.perfectTimeBonus) + "秒" }, { "ミス", Num(Balance.missTimePenalty) + "秒" }, { "客が帰る", $"-{Balance.angerScorePenalty}点、-{Num(Balance.angerTimePenalty)}秒" }, { "時間切れ", "終了" } },
+                        intro = $"制限時間{Num(Balance.initialTime)}秒（NORMAL）。難易度で変わる。",
                         colX = new float[] { 260f, 660f },
                         colW = new float[] { 400f, 1000f },
                         cellColors = new Color[,] { { Color.clear, TableLeafGreen }, { Color.clear, TableWarmRed }, { Color.clear, TableWarmRed }, { Color.clear, Color.clear } }
@@ -285,7 +393,7 @@ public class HowToPlayPanel : MonoBehaviour
                     return new TableDef
                     {
                         headers = new string[] { "ルール", "内容" },
-                        rows = new string[,] { { "目標", "5000点でクリア" }, { "記録", "クリアまでの時間（短いほど良い）" }, { "難易度", "HARD固定" } },
+                        rows = new string[,] { { "目標", $"{Balance.targetScoreForTimeAttack}点でクリア" }, { "記録", "クリアまでの時間（短いほど良い）" }, { "難易度", "HARD固定" } },
                         colX = new float[] { 260f, 560f },
                         colW = new float[] { 300f, 1100f }
                     };
@@ -293,8 +401,8 @@ public class HowToPlayPanel : MonoBehaviour
                     return new TableDef
                     {
                         headers = new string[] { "条件", "結果" },
-                        rows = new string[,] { { "PERFECT", "+2秒" }, { "ミス", "-2秒" } },
-                        intro = "制限時間45秒でできるだけ多く稼ぐ。",
+                        rows = new string[,] { { "PERFECT", "+" + Num(Balance.perfectTimeBonus) + "秒" }, { "ミス", Num(Balance.missTimePenalty) + "秒" } },
+                        intro = $"制限時間{Num(Balance.initialTime + Balance.hardStartTimeBonus)}秒でできるだけ多く稼ぐ。",
                         notes = "難易度はHARD固定。",
                         colX = new float[] { 260f, 660f },
                         colW = new float[] { 400f, 1000f },
@@ -304,7 +412,7 @@ public class HowToPlayPanel : MonoBehaviour
                     return new TableDef
                     {
                         headers = new string[] { "ルール", "内容" },
-                        rows = new string[,] { { "時間制限", "なし" }, { "終了条件", "ミス3回" }, { "難しさ", "時間がたつほど難しくなる" } },
+                        rows = new string[,] { { "時間制限", "なし" }, { "終了条件", $"ミス{Balance.endlessMissLimit}回" }, { "難しさ", "時間がたつほど難しくなる" } },
                         notes = "ミスは温度が合わない提供と、\n我慢切れで客が帰ること。",
                         colX = new float[] { 260f, 660f },
                         colW = new float[] { 400f, 1000f }
@@ -392,7 +500,80 @@ public class HowToPlayPanel : MonoBehaviour
         float tableRight = def.colX[nCols - 1] + def.colW[nCols - 1];
         float tableW = tableRight - tableLeft;
 
-        float y = 455f;
+        // Round26: 内容（絵・導入文・表・注釈）全体を、見出しバー（下端 y=150）と
+        // 前へ／次へ（上端 y=884）の間の中央に置く。座標は画面 1920x1080 の上端から。
+        // 枠付き（スロット）の絵は外枠 260 角、枠なし（客）は高さ 240
+        float illustH = def.illustrationFrame ? 260f : 240f;
+        float illustGap = def.illustrationFrame ? 20f : 28f;
+        float contentH = 70f + nRows * def.rowH;
+        if (def.illustrations != null && def.illustrations.Length > 0)
+            contentH += illustH + illustGap;
+        if (def.intro != null)
+            contentH += 70f;
+        if (def.notes != null)
+            contentH += 15f + def.notes.Split('\n').Length * 72f;
+        float y = 150f + Mathf.Max(0f, (734f - contentH) / 2f);
+
+        if (def.illustrations != null && def.illustrations.Length > 0)
+        {
+            Sprite[] sprites = new Sprite[def.illustrations.Length];
+            float[] cellW = new float[sprites.Length];
+            float totalW = 0f;
+            for (int i = 0; i < sprites.Length; i++)
+            {
+                sprites[i] = Resources.Load<Sprite>(def.illustrations[i]);
+                cellW[i] = def.illustrationFrame
+                    ? illustH
+                    : (sprites[i] != null ? illustH * sprites[i].rect.width / sprites[i].rect.height : 0f);
+                totalW += cellW[i];
+            }
+            if (sprites.Length > 1)
+                totalW += 40f * (sprites.Length - 1);
+            float x = 960f - totalW / 2f;
+            for (int i = 0; i < sprites.Length; i++)
+            {
+                if (sprites[i] == null)
+                {
+                    x += cellW[i] + 40f;
+                    continue;
+                }
+                if (def.illustrationFrame)
+                {
+                    // ゲーム中のスロットと同じ形: 紺の角丸枠＋クリームの内側＋アイコン
+                    MakeTableRect(parent, "SlotFrame" + i, x, y, illustH, illustH, Color.white);
+                    Image frameImg = parent.Find("SlotFrame" + i).GetComponent<Image>();
+                    if (BtnNavySprite != null)
+                    {
+                        frameImg.sprite = BtnNavySprite;
+                        frameImg.type = Image.Type.Sliced;
+                    }
+                    else
+                    {
+                        frameImg.color = TableNavy;
+                    }
+                    float inner = illustH * 0.7f;
+                    float innerOff = (illustH - inner) / 2f;
+                    MakeTableRect(parent, "SlotInner" + i, x + innerOff, y + innerOff, inner, inner, TableCream);
+                }
+                float iconH = def.illustrationFrame ? 190f : illustH;
+                float w = iconH * sprites[i].rect.width / sprites[i].rect.height;
+                GameObject go = new GameObject("Illustration" + i, typeof(Image));
+                go.transform.SetParent(parent, false);
+                Image img = go.GetComponent<Image>();
+                img.sprite = sprites[i];
+                img.preserveAspect = true;
+                img.raycastTarget = false;
+                RectTransform rt = go.GetComponent<RectTransform>();
+                rt.anchorMin = new Vector2(0f, 1f);
+                rt.anchorMax = new Vector2(0f, 1f);
+                rt.pivot = new Vector2(0f, 1f);
+                rt.anchoredPosition = new Vector2(x + (cellW[i] - w) / 2f, -(y + (illustH - iconH) / 2f));
+                rt.sizeDelta = new Vector2(w, iconH);
+                x += cellW[i] + 40f;
+            }
+            y += illustH + illustGap;
+        }
+
         if (def.intro != null)
         {
             MakeTableCell(parent, "Intro", def.intro, tableLeft, y, tableW, 60f, font, fontSize, ink, TextAnchor.MiddleLeft, FontStyle.Normal);

@@ -6,6 +6,9 @@ using DG.Tweening;
 
 public class LoadingScreenManager : MonoBehaviour
 {
+    // 数値設定は GameBalance にまとめた（Inspectorには置かない）
+    private GameBalance Balance => GameBalance.Instance;
+
     private static string _nextSceneName; // 遷移する予定のシーン名
 
     [SerializeField] private static string winLoadingSceneName = "Loading_Windows";
@@ -15,7 +18,6 @@ public class LoadingScreenManager : MonoBehaviour
     [SerializeField] private Slider progressBar; // 進行度を示すスライダー (0〜1)
     [SerializeField] private Text progressText; // パーセンテージ表示テキスト (例: "50%")
 
-    [SerializeField] private float fadeDuration = 0.3f; // フェードにかかる時間
     [SerializeField] private bool showDebugLog = true; // デバッグログの表示切り替え
 
     // 外部（SceneNavigator等）から最初に呼ばれる入口
@@ -54,7 +56,7 @@ public class LoadingScreenManager : MonoBehaviour
         if (canvasGroup != null)
         {
             canvasGroup.alpha = 0f;
-            yield return canvasGroup.DOFade(1f, fadeDuration).SetUpdate(true).WaitForCompletion();
+            yield return canvasGroup.DOFade(1f, Balance.fadeDuration).SetUpdate(true).WaitForCompletion();
         }
 
         // 非同期で目的のシーンをロード
