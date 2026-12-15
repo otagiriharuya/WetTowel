@@ -96,6 +96,22 @@ public class SelectManager : MonoBehaviour
         img.raycastTarget = false;
     }
 
+    // 矢印ボタン本体と三角の両方を有効／無効の見た目にする。
+    // 三角は子Imageなので、ボタンの無効化だけではグレーにならない。
+    private static void SetArrowButtonEnabled(Button button, bool enabled)
+    {
+        if (button == null)
+            return;
+        button.interactable = enabled;
+        Transform arrow = button.transform.Find("Arrow");
+        if (arrow != null)
+        {
+            Image img = arrow.GetComponent<Image>();
+            if (img != null)
+                img.color = enabled ? Color.white : button.colors.disabledColor;
+        }
+    }
+
     // モード・難易度の表示欄に、ボタンと同じ角丸クリーム＋紺の縁を付ける。
     // 表示欄は表示文字の兄弟（親の下にある Image）なので、兄弟から探す。
     private static void ApplyPaperPanel(Text labelText)
@@ -267,10 +283,8 @@ public class SelectManager : MonoBehaviour
 
         // TIME / SCORE ATTACK は難易度HARD固定のため、難易度ボタンを無効化する
         bool diffLocked = selectedMode == "TIME ATTACK" || selectedMode == "SCORE ATTACK";
-        if (diffPrevButton != null)
-            diffPrevButton.interactable = !diffLocked;
-        if (diffNextButton != null)
-            diffNextButton.interactable = !diffLocked;
+        SetArrowButtonEnabled(diffPrevButton, !diffLocked);
+        SetArrowButtonEnabled(diffNextButton, !diffLocked);
     }
 
     // ルール確認パネルの開閉

@@ -321,7 +321,7 @@ public class HowToPlayPanel : MonoBehaviour
         public string notes;
         public float[] colX;
         public float[] colW;
-        public int rowH = 70;
+        public int rowH = 80;
         public int labelCol = 0;
         public TextAnchor[] aligns;
         public Color[,] cellColors;
@@ -437,8 +437,8 @@ public class HowToPlayPanel : MonoBehaviour
             },
             intro = "頭の上のマークでタイプがわかる。",
             notes = "法被の色もマークと同じ色。",
-            colX = new float[] { 260f, 450f, 760f, 1110f, 1340f },
-            colW = new float[] { 160f, 280f, 320f, 200f, 320f },
+            colX = new float[] { 260f, 460f, 730f, 1010f, 1330f },
+            colW = new float[] { 200f, 270f, 280f, 200f, 340f },
             labelCol = 1,
             aligns = new TextAnchor[] { TextAnchor.MiddleCenter, TextAnchor.MiddleLeft, TextAnchor.MiddleCenter, TextAnchor.MiddleCenter, TextAnchor.MiddleLeft },
             cellColors = new Color[,] {
@@ -492,7 +492,7 @@ public class HowToPlayPanel : MonoBehaviour
         Font font = bodyText.font;
         int fontSize = bodyText.fontSize;
         Color ink = bodyText.color;
-        Color lineLight = new Color(0.6f, 0.6f, 0.6f, 1f);
+        Color lineLight = Color.black; // 表の線は黒（背景と同化させない）
         Transform parent = root.transform;
         int nRows = def.rows.GetLength(0);
         int nCols = def.headers.Length;
@@ -503,7 +503,7 @@ public class HowToPlayPanel : MonoBehaviour
         // Round26: 内容（絵・導入文・表・注釈）全体を、見出しバー（下端 y=150）と
         // 前へ／次へ（上端 y=884）の間の中央に置く。座標は画面 1920x1080 の上端から。
         // 枠付き（スロット）の絵は外枠 260 角、枠なし（客）は高さ 240
-        float illustH = def.illustrationFrame ? 260f : 240f;
+        float illustH = def.illustrationFrame ? 236f : 240f;
         float illustGap = def.illustrationFrame ? 20f : 28f;
         float contentH = 70f + nRows * def.rowH;
         if (def.illustrations != null && def.illustrations.Length > 0)
@@ -555,7 +555,7 @@ public class HowToPlayPanel : MonoBehaviour
                     float innerOff = (illustH - inner) / 2f;
                     MakeTableRect(parent, "SlotInner" + i, x + innerOff, y + innerOff, inner, inner, TableCream);
                 }
-                float iconH = def.illustrationFrame ? 190f : illustH;
+                float iconH = def.illustrationFrame ? 172f : illustH;
                 float w = iconH * sprites[i].rect.width / sprites[i].rect.height;
                 GameObject go = new GameObject("Illustration" + i, typeof(Image));
                 go.transform.SetParent(parent, false);
@@ -605,19 +605,24 @@ public class HowToPlayPanel : MonoBehaviour
                 float cellW = def.colW[c];
                 if (align == TextAnchor.MiddleLeft)
                 {
-                    cellX += 24f;
-                    cellW -= 24f;
+                    cellX += 36f;
+                    cellW -= 36f;
                 }
                 MakeTableCell(parent, "Cell" + r + "_" + c, def.rows[r, c], cellX, yRow + r * def.rowH, cellW, def.rowH, font, fontSize, col, align, st);
             }
         }
         float yBottom = yRow + nRows * def.rowH;
+        // 線は太めにする（画面が小さいと細い線は消えてしまうため）
         for (int c = 0; c <= nCols; c++)
         {
-            float xLine = (c == nCols) ? tableRight - 2f : def.colX[c];
-            MakeTableRect(parent, "VLine" + c, xLine, yRow, 2f, yBottom - yRow, lineLight);
+            float xLine = (c == nCols) ? tableRight - 5f : def.colX[c] - 2f;
+            if (c == 0)
+                xLine = tableLeft;
+            MakeTableRect(parent, "VLine" + c, xLine, yRow, 5f, yBottom - yRow, lineLight);
         }
-        MakeTableRect(parent, "LineBottom", tableLeft, yBottom, tableW, 3f, TableNavy);
+        for (int r = 1; r < nRows; r++)
+            MakeTableRect(parent, "HLine" + r, tableLeft, yRow + r * def.rowH - 2f, tableW, 4f, lineLight);
+        MakeTableRect(parent, "LineBottom", tableLeft, yBottom, tableW, 6f, Color.black);
 
         if (def.notes != null)
         {
