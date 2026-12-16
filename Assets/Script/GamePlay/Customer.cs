@@ -158,6 +158,11 @@ public class Customer : MonoBehaviour
 
     private void Awake()
     {
+        // 吹き出し・ゲージのCanvasは客の絵（MainUnit）の子になっている。
+        // 我慢限界で客だけ震わせるため、Canvasをルートへ移す（見た目の位置は維持）。
+        Canvas canvas = GetComponentInChildren<Canvas>();
+        if (canvas != null && canvas.transform.parent != transform)
+            canvas.transform.SetParent(transform, true);
         RestyleBubbleAndGauge(); // 吹き出しと我慢ゲージの見た目（角丸・太枠）
         _currentPatienceTime = maxPatienceTime;
         ApplyDifficultySettings(); // 難易度に応じた判定閾値の調整
