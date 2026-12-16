@@ -14,7 +14,7 @@ public class GameCursor : MonoBehaviour
     private Image _image;
     private RectTransform _imageRt;
     private Canvas _canvas; // 矢印の大きさを画面サイズに合わせるための Canvas
-    private Vector2 _screenPos; // 自前カーソルの画面位
+    private Vector2 _screenPos; // 自前カーソルの画面位置（左下原点、ピクセル）
     private DraggableItem _dragging;
     private WetTowelStockSpawner _spawner;
 

@@ -108,6 +108,9 @@ public class TitleManager : MonoBehaviour
         // 設定ボタン（遊び方ボタンを複製して下に置く）と設定パネルを作る
         SetupSettingsButton();
 
+        // クレジットボタン（左下）とバージョン表記（右下）
+        SetupCreditsButton();
+
         // タイトルロゴの登場演出（DOTween）
         if (titleLogoTransform != null)
         {
@@ -200,6 +203,67 @@ public class TitleManager : MonoBehaviour
         Font font = label != null ? label.font : null;
         settingsPanel.Setup(font);
         settingsButton.onClick.AddListener(settingsPanel.Open);
+    }
+
+    // クレジットボタンは遊び方ボタンの見た目を複製して左下に置く。バージョンは右下。
+    private void SetupCreditsButton()
+    {
+        if (tutorialButton == null)
+            return;
+
+        Button creditsButton = Instantiate(tutorialButton, tutorialButton.transform.parent);
+        creditsButton.name = "CreditsButton";
+        creditsButton.transform.SetSiblingIndex(tutorialButton.transform.GetSiblingIndex() + 1);
+        creditsButton.onClick.RemoveAllListeners();
+        RectTransform crt = creditsButton.GetComponent<RectTransform>();
+        if (crt != null)
+        {
+            crt.anchorMin = new Vector2(0f, 0f);
+            crt.anchorMax = new Vector2(0f, 0f);
+            crt.pivot = new Vector2(0f, 0f);
+            crt.anchoredPosition = new Vector2(30f, 30f);
+            crt.sizeDelta = new Vector2(260f, 80f);
+        }
+        Text label = creditsButton.GetComponentInChildren<Text>();
+        if (label != null)
+        {
+            label.text = "\u30af\u30ec\u30b8\u30c3\u30c8"; // Shift-JIS ファイルのため日本語はエスケープする
+            label.fontSize = 32;
+        }
+
+        Canvas canvas = GetComponentInParent<Canvas>();
+        if (canvas == null)
+            return;
+        GameObject panelGo = new GameObject("CreditsPanel", typeof(CreditsPanel));
+        panelGo.transform.SetParent(canvas.transform, false);
+        if (tutorialPanel != null)
+            panelGo.transform.SetSiblingIndex(tutorialPanel.transform.GetSiblingIndex());
+        CreditsPanel creditsPanel = panelGo.GetComponent<CreditsPanel>();
+        Font font = label != null ? label.font : null;
+        creditsPanel.Setup(font);
+        creditsButton.onClick.AddListener(creditsPanel.Open);
+
+        // バージョン表記（右下）。Application.version は Player Settings の Version。
+        GameObject versionGo = new GameObject("VersionLabel", typeof(Text));
+        versionGo.transform.SetParent(canvas.transform, false);
+        if (tutorialPanel != null)
+            versionGo.transform.SetSiblingIndex(tutorialPanel.transform.GetSiblingIndex());
+        Text versionText = versionGo.GetComponent<Text>();
+        versionText.font = font;
+        versionText.fontSize = 30;
+        versionText.color = new Color(0.18f, 0.29f, 0.42f, 1f);
+        versionText.fontStyle = FontStyle.Bold;
+        versionText.text = "Ver " + Application.version;
+        versionText.alignment = TextAnchor.MiddleRight;
+        versionText.raycastTarget = false;
+        versionText.horizontalOverflow = HorizontalWrapMode.Overflow;
+        versionText.verticalOverflow = VerticalWrapMode.Overflow;
+        RectTransform vrt = versionGo.GetComponent<RectTransform>();
+        vrt.anchorMin = new Vector2(1f, 0f);
+        vrt.anchorMax = new Vector2(1f, 0f);
+        vrt.pivot = new Vector2(1f, 0f);
+        vrt.anchoredPosition = new Vector2(-30f, 30f);
+        vrt.sizeDelta = new Vector2(300f, 48f);
     }
 
     private void OnStartButtonClicked()
