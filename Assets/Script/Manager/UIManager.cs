@@ -174,6 +174,9 @@ public class UIManager : MonoBehaviour
         ApplyNavyButton(restartButton);
         ApplyNavyButton(titleButton);
 
+        // リザルト画面をパネル形式に整える（暗い背景＋紙パネル＋見出しバー＋青海波）
+        RestyleResultPanel();
+
         // 初期状態でミス表示・時間表示を即座にUIへ適用
         if (GameManager.Instance != null)
             UpdateMissUI(GameManager.Instance.MissCount);
@@ -478,13 +481,208 @@ public class UIManager : MonoBehaviour
     }
 
     // モード別専用リザルト画面の組み立てと表示
+    // リザルト画面の見た目：居酒屋の背景を暗くして、紙パネルに見出しバーと青海波を付ける。
+    // 星は中央上、内訳は左、スコアは右、ボタンは横並び。表示内容は変えない。
+    private void RestyleResultPanel()
+    {
+        if (resultPanel == null)
+            return;
+        Transform bg = null;
+        foreach (Transform child in resultPanel.GetComponentsInChildren<Transform>(true))
+        {
+            if (child.name == "Background")
+            {
+                bg = child;
+                break;
+            }
+        }
+        if (bg == null)
+            return;
+        Transform parent = bg.parent;
+
+        // 背景は暗く透かす（居酒屋が見える）
+        Image bgImg = bg.GetComponent<Image>();
+        if (bgImg != null)
+        {
+            bgImg.sprite = PauseWhiteSprite;
+            bgImg.color = new Color(0f, 0f, 0f, 0.55f);
+        }
+
+        int insertAt = bg.GetSiblingIndex() + 1;
+
+        // 紺の枠（太め：小さい画面でも消えないように）
+        GameObject frame = new GameObject("ResultFrame", typeof(RectTransform), typeof(Image));
+        frame.transform.SetParent(parent, false);
+        frame.transform.SetSiblingIndex(insertAt++);
+        RectTransform frameRt = frame.GetComponent<RectTransform>();
+        frameRt.anchorMin = new Vector2(0.5f, 0.5f);
+        frameRt.anchorMax = new Vector2(0.5f, 0.5f);
+        frameRt.pivot = new Vector2(0.5f, 0.5f);
+        frameRt.anchoredPosition = Vector2.zero;
+        frameRt.sizeDelta = new Vector2(1428f, 988f);
+        Image frameImg = frame.GetComponent<Image>();
+        if (BtnNavySprite != null)
+        {
+            frameImg.sprite = BtnNavySprite;
+            frameImg.type = Image.Type.Sliced;
+            frameImg.color = Color.white;
+        }
+        else
+        {
+            frameImg.sprite = PauseWhiteSprite;
+            frameImg.color = _pauseNavy;
+        }
+        frameImg.raycastTarget = false;
+
+        // 紙のパネル
+        GameObject panel = new GameObject("ResultPanelBg", typeof(RectTransform), typeof(Image));
+        panel.transform.SetParent(parent, false);
+        panel.transform.SetSiblingIndex(insertAt++);
+        RectTransform panelRt = panel.GetComponent<RectTransform>();
+        panelRt.anchorMin = new Vector2(0.5f, 0.5f);
+        panelRt.anchorMax = new Vector2(0.5f, 0.5f);
+        panelRt.pivot = new Vector2(0.5f, 0.5f);
+        panelRt.anchoredPosition = Vector2.zero;
+        panelRt.sizeDelta = new Vector2(1400f, 960f);
+        Image panelImg = panel.GetComponent<Image>();
+        if (PaperSprite != null)
+        {
+            panelImg.sprite = PaperSprite;
+            panelImg.type = Image.Type.Tiled;
+            panelImg.color = Color.white;
+        }
+        else
+        {
+            panelImg.sprite = PauseWhiteSprite;
+            panelImg.color = _pauseCream;
+        }
+        panelImg.raycastTarget = false;
+
+        // 紺の見出しバー（パネル上部）
+        GameObject header = new GameObject("ResultHeaderBar", typeof(RectTransform), typeof(Image));
+        header.transform.SetParent(parent, false);
+        header.transform.SetSiblingIndex(insertAt++);
+        RectTransform headerRt = header.GetComponent<RectTransform>();
+        headerRt.anchorMin = new Vector2(0.5f, 0.5f);
+        headerRt.anchorMax = new Vector2(0.5f, 0.5f);
+        headerRt.pivot = new Vector2(0.5f, 0.5f);
+        headerRt.anchoredPosition = new Vector2(0f, 425f);
+        headerRt.sizeDelta = new Vector2(1400f, 110f);
+        Image headerImg = header.GetComponent<Image>();
+        headerImg.sprite = PauseWhiteSprite;
+        headerImg.color = _pauseNavy;
+        headerImg.raycastTarget = false;
+
+        // 青海波の帯（枠の内側）
+        if (WaveSprite != null)
+        {
+            GameObject wave = new GameObject("ResultWaveBand", typeof(RectTransform), typeof(Image));
+            wave.transform.SetParent(parent, false);
+            wave.transform.SetSiblingIndex(insertAt++);
+            RectTransform waveRt = wave.GetComponent<RectTransform>();
+            waveRt.anchorMin = new Vector2(0.5f, 0.5f);
+            waveRt.anchorMax = new Vector2(0.5f, 0.5f);
+            waveRt.pivot = new Vector2(0.5f, 0.5f);
+            waveRt.anchoredPosition = new Vector2(0f, -424f);
+            waveRt.sizeDelta = new Vector2(1360f, 56f);
+            Image waveImg = wave.GetComponent<Image>();
+            waveImg.sprite = WaveSprite;
+            waveImg.color = Color.white;
+            waveImg.raycastTarget = false;
+        }
+
+        // タイトルを見出しバーの中へ（クリーム色）
+        if (resultTitleText != null)
+        {
+            RectTransform rt = resultTitleText.rectTransform;
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(0f, 425f);
+            rt.sizeDelta = new Vector2(1300f, 110f);
+            resultTitleText.color = _pauseCream;
+            resultTitleText.alignment = TextAnchor.MiddleCenter;
+            resultTitleText.fontSize = 64;
+            resultTitleText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            resultTitleText.verticalOverflow = VerticalWrapMode.Overflow;
+        }
+
+        // 星は中央上、合計数はその右
+        if (starContainer != null)
+        {
+            RectTransform rt = starContainer.GetComponent<RectTransform>();
+            if (rt != null)
+                rt.anchoredPosition = new Vector2(-35f, 270f);
+        }
+        if (totalStarsCountText != null)
+        {
+            RectTransform rt = totalStarsCountText.rectTransform;
+            rt.anchoredPosition = new Vector2(360f, 270f);
+            rt.sizeDelta = new Vector2(220f, 100f);
+            totalStarsCountText.color = _pauseNavy;
+        }
+
+        // 内訳は左（左揃えの塊を中央に置く）
+        if (detailStatsText != null)
+        {
+            RectTransform rt = detailStatsText.rectTransform;
+            rt.anchoredPosition = new Vector2(-350f, -40f);
+            rt.sizeDelta = new Vector2(560f, 440f);
+            detailStatsText.fontSize = 68;
+            detailStatsText.alignment = TextAnchor.MiddleLeft;
+            detailStatsText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            detailStatsText.verticalOverflow = VerticalWrapMode.Overflow;
+            detailStatsText.color = _pauseInk;
+        }
+
+        // スコアは右（TOTALは紺、HIGHは赤）
+        if (finalScoreText != null)
+        {
+            RectTransform rt = finalScoreText.rectTransform;
+            rt.anchoredPosition = new Vector2(350f, 90f);
+            rt.sizeDelta = new Vector2(560f, 200f);
+            finalScoreText.color = _pauseNavy;
+            finalScoreText.alignment = TextAnchor.MiddleCenter;
+            finalScoreText.fontSize = 72;
+            finalScoreText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            finalScoreText.verticalOverflow = VerticalWrapMode.Overflow;
+        }
+        if (highScoreText != null)
+        {
+            RectTransform rt = highScoreText.rectTransform;
+            rt.anchoredPosition = new Vector2(350f, -110f);
+            rt.sizeDelta = new Vector2(560f, 200f);
+            highScoreText.color = new Color(0.75f, 0.25f, 0.2f, 1f);
+            highScoreText.alignment = TextAnchor.MiddleCenter;
+            highScoreText.fontSize = 72;
+            highScoreText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            highScoreText.verticalOverflow = VerticalWrapMode.Overflow;
+        }
+
+        // ボタンは横並び（波帯の上）
+        if (restartButton != null)
+        {
+            RectTransform rt = restartButton.GetComponent<RectTransform>();
+            rt.anchoredPosition = new Vector2(-270f, -330f);
+            rt.sizeDelta = new Vector2(500f, 130f);
+        }
+        if (titleButton != null)
+        {
+            RectTransform rt = titleButton.GetComponent<RectTransform>();
+            rt.anchoredPosition = new Vector2(270f, -330f);
+            rt.sizeDelta = new Vector2(500f, 130f);
+        }
+    }
+
     private void ShowResultPanel(bool isClear)
     {
         if (resultPanel == null || GameManager.Instance == null)
             return;
 
-        // リザルト表示時は HUD を全部表示状態に戻す
-        RestoreHudVisibility();
+        // リザルト表示時は HUD を隠す（情報はパネル内に全部ある）
+        if (timeText != null) timeText.gameObject.SetActive(false);
+        if (scoreText != null) scoreText.gameObject.SetActive(false);
+        if (comboText != null) comboText.gameObject.SetActive(false);
 
         resultPanel.SetActive(true);
 
@@ -559,6 +757,15 @@ public class UIManager : MonoBehaviour
                 highScoreText.text = $"HIGH SCORE\n{highScore:N0} pt";
         }
 
+        // 配置：STANDARDは内訳左・スコア右、それ以外はスコア中央
+        bool isStandard = mode == "STANDARD";
+        if (detailStatsText != null)
+            detailStatsText.gameObject.SetActive(isStandard);
+        if (finalScoreText != null)
+            finalScoreText.rectTransform.anchoredPosition = new Vector2(isStandard ? 350f : 0f, 90f);
+        if (highScoreText != null)
+            highScoreText.rectTransform.anchoredPosition = new Vector2(isStandard ? 350f : 0f, -110f);
+
         CanvasGroup cg = resultPanel.GetComponent<CanvasGroup>();
         if (cg != null)
         {
@@ -568,6 +775,28 @@ public class UIManager : MonoBehaviour
 
         resultPanel.transform.localScale = Vector3.one * 0.8f;
         resultPanel.transform.DOScale(Vector3.one, 0.4f).SetEase(Ease.OutBack).SetUpdate(true);
+    }
+
+    // 星の数に合わせてグリッドの列数と星の大きさを決め、枠（650x190）内に全部収める
+    private void FitStarGrid(int totalStars)
+    {
+        if (starContainer == null)
+            return;
+        GridLayoutGroup grid = starContainer.GetComponent<GridLayoutGroup>();
+        RectTransform rt = starContainer.GetComponent<RectTransform>();
+        if (grid == null || rt == null)
+            return;
+        const float areaW = 650f;
+        const float areaH = 170f;
+        int cols = Mathf.Max(1, Mathf.CeilToInt(Mathf.Sqrt(totalStars * areaW / areaH)));
+        int rows = Mathf.CeilToInt((float)totalStars / cols);
+        float cell = Mathf.Min(areaW / cols, areaH / rows);
+        cell = Mathf.Min(cell, 90f);
+        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        grid.constraintCount = cols;
+        grid.cellSize = new Vector2(cell, cell);
+        rt.sizeDelta = new Vector2(cols * cell, rows * cell);
+        rt.anchoredPosition = new Vector2(-35f, 280f);
     }
 
     // 星の個数算出と「×個数」の表示、グリッドレイアウトへの動的生成
@@ -595,7 +824,8 @@ public class UIManager : MonoBehaviour
             totalStarsCountText.transform.DOScale(Vector3.one, 0.4f).SetEase(Ease.OutBack).SetUpdate(true);
         }
 
-        // 1列10個ずつ綺麗に並べる
+        // 星は全部表示する（当初の仕様）。多いときは星を小さくして枠内に収める
+        FitStarGrid(totalStars);
         for (int i = 0; i < totalStars; i++)
         {
             GameObject starObj = Instantiate(starIconPrefab, starContainer);

@@ -86,8 +86,77 @@ public class Customer : MonoBehaviour
     public bool IsServed => _isServed;
     public bool IsMoving => _isMoving;
 
+    // 吹き出し（クリーム地・太い紺枠）と我慢ゲージ（角丸・紺枠）に差し替える。
+    // 温度の色味とゲージの色変化は従来どおり（吹き出しの色味は薄める）。
+    private void RestyleBubbleAndGauge()
+    {
+        // 中身は白にして、おしぼりと同じ色付けをする（50℃は白）。枠は別画像で色付けしない。
+        Sprite bubbleFill = Resources.Load<Sprite>("bubble_fill");
+        if (tempIconSprite != null && bubbleFill != null)
+        {
+            tempIconSprite.sprite = bubbleFill;
+            tempIconSprite.type = Image.Type.Simple;
+            Sprite bubbleFrame = Resources.Load<Sprite>("bubble_frame");
+            if (bubbleFrame != null)
+            {
+                GameObject frame = new GameObject("BubbleFrame", typeof(RectTransform), typeof(Image));
+                frame.transform.SetParent(tempIconSprite.transform, false);
+                frame.transform.SetSiblingIndex(0); // 温度文字より後ろ
+                Image frameImg = frame.GetComponent<Image>();
+                frameImg.sprite = bubbleFrame;
+                frameImg.raycastTarget = false;
+                RectTransform frameRt = frame.GetComponent<RectTransform>();
+                frameRt.anchorMin = Vector2.zero;
+                frameRt.anchorMax = Vector2.one;
+                frameRt.offsetMin = Vector2.zero;
+                frameRt.offsetMax = Vector2.zero;
+            }
+        }
+        if (tempText != null)
+            tempText.fontStyle = FontStyle.Bold;
+
+        Sprite gauge = Resources.Load<Sprite>("gauge_rounded");
+        if (gauge == null)
+            return;
+        if (patienceBarImage != null)
+        {
+            patienceBarImage.sprite = gauge;
+            patienceBarImage.type = Image.Type.Sliced;
+        }
+        Transform track = patienceBarImage != null
+            ? patienceBarImage.transform.parent.Find("PatienceBarBackground")
+            : null;
+        if (track != null)
+        {
+            Image trackImg = track.GetComponent<Image>();
+            if (trackImg != null)
+            {
+                trackImg.sprite = gauge;
+                trackImg.type = Image.Type.Sliced;
+                trackImg.color = new Color(0.55f, 0.55f, 0.55f, 1f);
+            }
+            // ゲージの紺枠（トラックの後ろに一回り大きく）
+            RectTransform trackRt = track.GetComponent<RectTransform>();
+            GameObject frame = new GameObject("PatienceGaugeFrame", typeof(RectTransform), typeof(Image));
+            frame.transform.SetParent(track.parent, false);
+            frame.transform.SetSiblingIndex(track.GetSiblingIndex());
+            Image frameImg = frame.GetComponent<Image>();
+            frameImg.sprite = gauge;
+            frameImg.type = Image.Type.Sliced;
+            frameImg.color = new Color(0.18f, 0.29f, 0.42f, 1f);
+            frameImg.raycastTarget = false;
+            RectTransform frameRt = frame.GetComponent<RectTransform>();
+            frameRt.anchorMin = trackRt.anchorMin;
+            frameRt.anchorMax = trackRt.anchorMax;
+            frameRt.pivot = trackRt.pivot;
+            frameRt.anchoredPosition = trackRt.anchoredPosition;
+            frameRt.sizeDelta = trackRt.sizeDelta + new Vector2(12f, 12f);
+        }
+    }
+
     private void Awake()
     {
+        RestyleBubbleAndGauge(); // 吹き出しと我慢ゲージの見た目（角丸・太枠）
         _currentPatienceTime = maxPatienceTime;
         ApplyDifficultySettings(); // 難易度に応じた判定閾値の調整
         UpdatePatienceUI();
@@ -222,14 +291,17 @@ public class Customer : MonoBehaviour
             if (_gaugeFullHeight < 0f) _gaugeFullHeight = gaugeRect.sizeDelta.y;
             gaugeRect.sizeDelta = new Vector2(gaugeRect.sizeDelta.x, _gaugeFullHeight * PatienceRatio);
 
-            // ゲージが減るにつれて緑→黄→赤へ色を変化させる
+            // ゲージが減るにつれて緑→黄→赤へ色を変化させる（色は柔らかめ）
+            Color gaugeGreen = new Color(0.35f, 0.65f, 0.35f, 1f);
+            Color gaugeYellow = new Color(0.95f, 0.8f, 0.25f, 1f);
+            Color gaugeRed = new Color(0.85f, 0.3f, 0.25f, 1f);
             if (PatienceRatio > 0.5f)
             {
-                patienceBarImage.color = Color.Lerp(Color.yellow, Color.green, (PatienceRatio - 0.5f) * 2f);
+                patienceBarImage.color = Color.Lerp(gaugeYellow, gaugeGreen, (PatienceRatio - 0.5f) * 2f);
             }
             else
             {
-                patienceBarImage.color = Color.Lerp(Color.red, Color.yellow, PatienceRatio * 2f);
+                patienceBarImage.color = Color.Lerp(gaugeRed, gaugeYellow, PatienceRatio * 2f);
             }
         }
     }
@@ -273,11 +345,11 @@ public class Customer : MonoBehaviour
             calculatedColor = Color.Lerp(normalTempColor, hotTempColor, t);
         }
 
-        // アイコンや吹き出しの色を変えて直感的にする
+        // 吹き出しの色はおしぼりと同じ（50℃は白、冷たいと水色、熱いと赤）
         if (tempIconSprite != null)
             tempIconSprite.color = calculatedColor;
         if (tempText != null)
-            tempText.color = Color.black;
+            tempText.color = new Color(0.18f, 0.29f, 0.42f, 1f);
     }
 
     // 提供されたおしぼりを受け取り、評価判定・スコア計算
