@@ -127,7 +127,7 @@ public class TitleManager : MonoBehaviour
         ApplyCreamButton(exitButton);
     }
 
-    // ロゴの後ろの四角を紙テクスチャ＋紺の枠にする。枠はロゴと一緒に拡大演出する。
+    // タイトルロゴを居酒屋の暖簾にする。文字はクリーム色で大きく。
     private void RestyleLogo()
     {
         if (titleLogoTransform == null)
@@ -135,29 +135,27 @@ public class TitleManager : MonoBehaviour
         Image logoImg = titleLogoTransform.GetComponent<Image>();
         if (logoImg == null)
             return;
-        if (PaperSprite != null)
+        Sprite noren = Resources.Load<Sprite>("logo_noren");
+        if (noren != null)
         {
-            logoImg.sprite = PaperSprite;
-            logoImg.type = Image.Type.Tiled;
+            logoImg.sprite = noren;
+            logoImg.type = Image.Type.Simple;
             logoImg.color = Color.white;
+            logoImg.raycastTarget = false;
         }
         RectTransform logoRt = titleLogoTransform as RectTransform;
-        if (logoRt == null || logoRt.parent == null)
-            return;
-        GameObject frame = new GameObject("LogoFrame", typeof(RectTransform), typeof(Image));
-        frame.transform.SetParent(logoRt.parent, false);
-        RectTransform frameRt = frame.GetComponent<RectTransform>();
-        frameRt.anchorMin = logoRt.anchorMin;
-        frameRt.anchorMax = logoRt.anchorMax;
-        frameRt.pivot = logoRt.pivot;
-        frameRt.anchoredPosition = logoRt.anchoredPosition;
-        frameRt.sizeDelta = logoRt.sizeDelta + new Vector2(16f, 16f);
-        Image frameImg = frame.GetComponent<Image>();
-        frameImg.sprite = WhiteSprite;
-        frameImg.color = new Color(0.18f, 0.29f, 0.42f, 1f);
-        frame.transform.SetSiblingIndex(titleLogoTransform.GetSiblingIndex());
-        frame.transform.localScale = Vector3.zero;
-        frame.transform.DOScale(Vector3.one, 0.6f).SetEase(Ease.OutBack).SetUpdate(true);
+        if (logoRt != null)
+            logoRt.sizeDelta = new Vector2(920f, 390f);
+        Text logoText = titleLogoTransform.GetComponentInChildren<Text>();
+        if (logoText != null)
+        {
+            logoText.color = new Color(0.968f, 0.937f, 0.847f, 1f);
+            logoText.fontSize = 150;
+            logoText.fontStyle = FontStyle.Bold;
+            RectTransform textRt = logoText.rectTransform;
+            textRt.sizeDelta = new Vector2(920f, 300f);
+            textRt.anchoredPosition = new Vector2(0f, 28f);
+        }
     }
 
     // 設定ボタンは遊び方ボタンの見た目をそのまま複製する。シーン変更はしない。

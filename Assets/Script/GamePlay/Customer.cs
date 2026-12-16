@@ -71,6 +71,8 @@ public class Customer : MonoBehaviour
     [SerializeField] private bool showDebugLog = true; // デバッグログの表示切り替え
 
     private float _currentPatienceTime; // 現在の残り我慢時間
+    private Vector3 _bodyBaseLocalPos; // 震え演出の基準位置
+    private bool _urgencyActive; // 我慢限界演出中かどうか
     private float _gaugeFullHeight = -1f; // 我慢ゲージの満タン時の高さ（初回にプレハブ値から取得）
     private bool _isServed = false; // すでに提供済みか
     private bool _isMoving = false; // 移動中フラグ
@@ -162,6 +164,8 @@ public class Customer : MonoBehaviour
         UpdatePatienceUI();
         if (bodyRenderer == null)
             bodyRenderer = GetComponentInChildren<SpriteRenderer>();
+        if (bodyRenderer != null)
+            _bodyBaseLocalPos = bodyRenderer.transform.localPosition;
         if (bodyRenderer != null && normalSprite != null)
             bodyRenderer.sprite = normalSprite;
 
@@ -177,7 +181,10 @@ public class Customer : MonoBehaviour
     {
         // 提出済み、移動中は我慢ゲージを減らさない
         if (_isServed || _isMoving)
+        {
+            ResetUrgencyVisual();
             return;
+        }
 
         // プレイ中以外は我慢ゲージを減らさない
         if (GameManager.Instance != null && GameManager.Instance.CurrentState != GameState.Playing)
@@ -186,6 +193,7 @@ public class Customer : MonoBehaviour
         // 時間経過で我慢ゲージを減算
         _currentPatienceTime -= Time.deltaTime;
         UpdatePatienceUI();
+        UpdateUrgencyVisual();
 
         // 我慢限界（ゲージ0）になった時の処理
         if (_currentPatienceTime <= 0f)
@@ -279,6 +287,44 @@ public class Customer : MonoBehaviour
     public void SetMovingState(bool isMoving)
     {
         _isMoving = isMoving;
+    }
+
+    // 我慢ゲージが少なくなると震えて赤く光る。少ないほど激しくなる。
+    private void UpdateUrgencyVisual()
+    {
+        const float threshold = 0.35f;
+        if (bodyRenderer == null)
+            return;
+        if (PatienceRatio >= threshold)
+        {
+            ResetUrgencyVisual();
+            return;
+        }
+        _urgencyActive = true;
+        float urgency = 1f - PatienceRatio / threshold; // 0〜1（限界で1）
+        float amp = 0.012f + 0.045f * urgency;
+        float t = Time.time * (26f + 30f * urgency);
+        bodyRenderer.transform.localPosition = _bodyBaseLocalPos + new Vector3(
+            Mathf.Sin(t) * amp,
+            Mathf.Cos(t * 1.31f) * amp * 0.55f,
+            0f);
+        float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * (7f + 9f * urgency));
+        float red = urgency * (0.55f + 0.45f * pulse);
+        bodyRenderer.color = Color.Lerp(Color.white, new Color(1f, 0.35f, 0.32f, 1f), red);
+        if (patienceBarImage != null)
+            patienceBarImage.color = Color.Lerp(patienceBarImage.color, new Color(1f, 0.25f, 0.2f, 1f), 0.45f + 0.4f * pulse);
+    }
+
+    private void ResetUrgencyVisual()
+    {
+        if (!_urgencyActive)
+            return;
+        _urgencyActive = false;
+        if (bodyRenderer != null)
+        {
+            bodyRenderer.transform.localPosition = _bodyBaseLocalPos;
+            bodyRenderer.color = Color.white;
+        }
     }
 
     // 我慢ゲージUIの量および色を更新
