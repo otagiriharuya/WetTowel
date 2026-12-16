@@ -149,10 +149,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c4ae2c5c9bb44d4a9149e0c8fdfc2fa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  initialTime: 60
-  maxTime: 99
-  targetScoreForTimeAttack: 5000
-  showDebugLog: 1
+  showDebugLog: 0
 --- !u!4 &3598981
 Transform:
   m_ObjectHideFlags: 0
@@ -181,13 +178,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MachineUnlockManager
   unlockSettings:
-  - thresholdScore: 4000
-    targetMachine: {fileID: 15628477}
-    isUnlocked: 0
-  - thresholdScore: 7000
-    targetMachine: {fileID: 1251849421}
-    isUnlocked: 0
-  showDebugLog: 1
+  - targetMachine: {fileID: 15628477}
+  - targetMachine: {fileID: 1251849421}
+  showDebugLog: 0
 --- !u!1 &15628477
 GameObject:
   m_ObjectHideFlags: 0
@@ -220,9 +213,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DropTarget
   targetType: 1
-  temperatureChangeRate: 5
-  snapDuration: 0.15
-  showDebugLog: 1
+  steamRoot: {fileID: 0}
+  showDebugLog: 0
 --- !u!58 &15628479
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -401,9 +393,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DropTarget
   targetType: 0
-  temperatureChangeRate: 5
-  snapDuration: 0.15
-  showDebugLog: 1
+  steamRoot: {fileID: 0}
+  showDebugLog: 0
 --- !u!212 &68671999
 SpriteRenderer:
   serializedVersion: 2
@@ -835,9 +826,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DropTarget
   targetType: 3
-  temperatureChangeRate: 15
-  snapDuration: 0.15
-  showDebugLog: 1
+  steamRoot: {fileID: 0}
+  showDebugLog: 0
 --- !u!212 &254124480
 SpriteRenderer:
   serializedVersion: 2
@@ -1390,7 +1380,7 @@ MonoBehaviour:
   mobileTitleScene: Title_Mobile
   mobileSelectScene: Select_Mobile
   mobileGameScene: Game_Mobile
-  showDebugLog: 1
+  showDebugLog: 0
 --- !u!114 &540534766
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1407,7 +1397,7 @@ MonoBehaviour:
   winMatchValue: 0.5
   mobileReferenceResolution: {x: 1080, y: 1920}
   mobileMatchValue: 1
-  showDebugLog: 1
+  showDebugLog: 0
 --- !u!1 &583966098
 GameObject:
   m_ObjectHideFlags: 0
@@ -1472,8 +1462,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WetTowelStockSpawner
   wetTowelPrefab: {fileID: 5992007326769950637, guid: 5daf3e1ae775dcb46b51fcb4fad2b44f, type: 3}
   spawnParent: {fileID: 591081826}
-  spawnZOffset: -0.1
-  showDebugLog: 1
+  showDebugLog: 0
 --- !u!58 &591081824
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -1852,14 +1841,7 @@ MonoBehaviour:
   - {fileID: 2043180879}
   - {fileID: 1014997202}
   - {fileID: 651913832}
-  baseMinSpawnInterval: 3
-  baseMaxSpawnInterval: 6
-  baseMoveDuration: 1.2
-  minTargetTemp: 20
-  maxTargetTemp: 85
-  minPatienceTime: 10
-  maxPatienceTime: 20
-  showDebugLog: 1
+  showDebugLog: 0
 --- !u!4 &721707870
 Transform:
   m_ObjectHideFlags: 0
@@ -2359,9 +2341,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DropTarget
   targetType: 0
-  temperatureChangeRate: 5
-  snapDuration: 0.15
-  showDebugLog: 1
+  steamRoot: {fileID: 0}
+  showDebugLog: 0
 --- !u!58 &1251849423
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -2583,9 +2564,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DropTarget
   targetType: 1
-  temperatureChangeRate: 5
-  snapDuration: 0.15
-  showDebugLog: 1
+  steamRoot: {fileID: 0}
+  showDebugLog: 0
 --- !u!212 &1461210253
 SpriteRenderer:
   serializedVersion: 2
@@ -2834,9 +2814,8 @@ MonoBehaviour:
   titleButton: {fileID: 601722209}
   normalTimeColor: {r: 1, g: 1, b: 1, a: 1}
   warningTimeColor: {r: 1, g: 0, b: 0, a: 1}
-  warningThreshold: 10
   sceneNavigator: {fileID: 0}
-  showDebugLog: 1
+  showDebugLog: 0
 --- !u!114 &1465620386
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2853,7 +2832,7 @@ MonoBehaviour:
   winMatchValue: 0.5
   mobileReferenceResolution: {x: 1080, y: 1920}
   mobileMatchValue: 1
-  showDebugLog: 1
+  showDebugLog: 0
 --- !u!1 &1495325727
 GameObject:
   m_ObjectHideFlags: 0

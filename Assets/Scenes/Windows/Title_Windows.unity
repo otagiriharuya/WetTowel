@@ -1958,7 +1958,7 @@ MonoBehaviour:
   winMatchValue: 0.5
   mobileReferenceResolution: {x: 1080, y: 1920}
   mobileMatchValue: 1
-  showDebugLog: 1
+  showDebugLog: 0
 --- !u!114 &1656215126
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2246,8 +2246,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 556d47477940541008a511325156c617, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AudioManager
-  bgmVolume: 0.35
-  seVolume: 0.8
 --- !u!1 &2042924089
 GameObject:
   m_ObjectHideFlags: 0

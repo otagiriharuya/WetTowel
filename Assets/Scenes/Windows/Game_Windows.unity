@@ -149,19 +149,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c4ae2c5c9bb44d4a9149e0c8fdfc2fa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  initialTime: 60
-  maxTime: 99
-  targetScoreForTimeAttack: 5000
-  easyStartTimeBonus: 20
-  hardStartTimeBonus: -15
-  perfectTimeBonus: 2
-  bonusPerfectTimeBonus: 3
-  missTimePenalty: -2
-  angerScorePenalty: 500
-  angerTimePenalty: 5
-  endlessMissLimit: 3
-  endlessRampSeconds: 120
-  endlessInitialTime: 999
   showDebugLog: 0
 --- !u!4 &3598981
 Transform:
@@ -191,12 +178,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MachineUnlockManager
   unlockSettings:
-  - thresholdScore: 4000
-    targetMachine: {fileID: 1080038159}
-    isUnlocked: 0
-  - thresholdScore: 7000
-    targetMachine: {fileID: 1002122587}
-    isUnlocked: 0
+  - targetMachine: {fileID: 1080038159}
+  - targetMachine: {fileID: 1002122587}
   showDebugLog: 0
 --- !u!1 &3834373
 GameObject:
@@ -345,8 +328,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DropTarget
   targetType: 0
-  temperatureChangeRate: 5
-  snapDuration: 0.15
   steamRoot: {fileID: 544915876}
   showDebugLog: 0
 --- !u!212 &68671999
@@ -1239,8 +1220,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DropTarget
   targetType: 3
-  temperatureChangeRate: 15
-  snapDuration: 0.15
   steamRoot: {fileID: 0}
   showDebugLog: 0
 --- !u!212 &254124480
@@ -2873,7 +2852,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WetTowelStockSpawner
   wetTowelPrefab: {fileID: 5992007326769950637, guid: 5daf3e1ae775dcb46b51fcb4fad2b44f, type: 3}
   spawnParent: {fileID: 591081826}
-  spawnZOffset: -0.1
   showDebugLog: 0
 --- !u!58 &591081824
 CircleCollider2D:
@@ -3214,45 +3192,6 @@ MonoBehaviour:
   - {fileID: 2043180879}
   - {fileID: 1014997202}
   - {fileID: 651913832}
-  baseMinSpawnInterval: 3
-  baseMaxSpawnInterval: 6
-  baseMoveDuration: 1.2
-  minTargetTemp: 20
-  maxTargetTemp: 85
-  minPatienceTime: 10
-  maxPatienceTime: 20
-  patiencePerDegree: 0.2
-  roomTemperature: 50
-  easySpawnIntervalMultiplier: 1.3
-  hardSpawnIntervalMultiplier: 0.7
-  easyMoveDurationMultiplier: 1.2
-  hardMoveDurationMultiplier: 0.75
-  firstSpawnMinWait: 0.2
-  firstSpawnMaxWait: 0.5
-  endlessMinIntervalFactor: 0.5
-  endlessMaxIntervalFactor: 0.6
-  endlessMinPatienceFactor: 0.7
-  hurriedType:
-    spawnWeight: 25
-    patienceMultiplier: 0.65
-    scoreMultiplier: 1.5
-  normalType:
-    spawnWeight: 50
-    patienceMultiplier: 1
-    scoreMultiplier: 1
-  relaxedType:
-    spawnWeight: 25
-    patienceMultiplier: 1.5
-    scoreMultiplier: 0.8
-  bonusType:
-    spawnWeight: 5
-    patienceMultiplier: 0.5
-    scoreMultiplier: 3
-  guaranteedServableCount: 2
-  quickMinWait: 1.5
-  quickMaxWait: 2.5
-  crowdedServableCount: 4
-  crowdedIntervalMultiplier: 1.5
   showDebugLog: 0
 --- !u!4 &721707870
 Transform:
@@ -3752,8 +3691,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DropTarget
   targetType: 0
-  temperatureChangeRate: 5
-  snapDuration: 0.15
   steamRoot: {fileID: 954501772}
   showDebugLog: 0
 --- !u!58 &1002122589
@@ -4226,8 +4163,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DropTarget
   targetType: 1
-  temperatureChangeRate: 5
-  snapDuration: 0.15
   steamRoot: {fileID: 0}
   showDebugLog: 0
 --- !u!58 &1080038161
@@ -5665,8 +5600,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DropTarget
   targetType: 1
-  temperatureChangeRate: 5
-  snapDuration: 0.15
   steamRoot: {fileID: 0}
   showDebugLog: 0
 --- !u!212 &1461210253
@@ -5923,7 +5856,6 @@ MonoBehaviour:
   titleButton: {fileID: 1828357289}
   normalTimeColor: {r: 1, g: 1, b: 1, a: 1}
   warningTimeColor: {r: 1, g: 0, b: 0, a: 1}
-  warningThreshold: 10
   sceneNavigator: {fileID: 540534765}
   showDebugLog: 0
 --- !u!114 &1465620386
@@ -7264,8 +7196,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 556d47477940541008a511325156c617, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AudioManager
-  bgmVolume: 0.35
-  seVolume: 0.8
 --- !u!1 &2016956893
 GameObject:
   m_ObjectHideFlags: 0

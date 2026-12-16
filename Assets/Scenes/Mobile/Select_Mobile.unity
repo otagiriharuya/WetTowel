@@ -1204,7 +1204,7 @@ MonoBehaviour:
   rulePanel: {fileID: 296142796}
   closeRuleButton: {fileID: 1608155863}
   sceneNavigator: {fileID: 1015602107}
-  showDebugLog: 1
+  showDebugLog: 0
 --- !u!114 &1015602107
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1223,7 +1223,7 @@ MonoBehaviour:
   mobileTitleScene: Title_Mobile
   mobileSelectScene: Select_Mobile
   mobileGameScene: Game_Mobile
-  showDebugLog: 1
+  showDebugLog: 0
 --- !u!114 &1015602108
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1240,7 +1240,7 @@ MonoBehaviour:
   winMatchValue: 0.5
   mobileReferenceResolution: {x: 1080, y: 1920}
   mobileMatchValue: 1
-  showDebugLog: 1
+  showDebugLog: 0
 --- !u!114 &1015602109
 MonoBehaviour:
   m_ObjectHideFlags: 0

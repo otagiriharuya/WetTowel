@@ -151,7 +151,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 120, y: 3}
-  m_SizeDelta: {x: 44, y: 114}
+  m_SizeDelta: {x: 44, y: 204}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &1987656012
 CanvasRenderer:
@@ -552,7 +552,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 120, y: 5}
-  m_SizeDelta: {x: 40, y: 110}
+  m_SizeDelta: {x: 40, y: 200}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &2348246056678583902
 CanvasRenderer:
@@ -781,8 +781,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DropTarget
   targetType: 2
-  temperatureChangeRate: 15
-  snapDuration: 0.15
   steamRoot: {fileID: 0}
   showDebugLog: 0
 --- !u!114 &4664560552679822405
@@ -797,34 +795,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6f0ff99db938f3a4daad954d24da3466, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Customer
-  perfectThreshold: 5
-  greatThreshold: 15
-  goodThreshold: 30
-  easyDifficulty:
-    perfectMultiplier: 1.6
-    greatMultiplier: 1.5
-    goodMultiplier: 1.3
-    scoreMultiplier: 0.8
-  normalDifficulty:
-    perfectMultiplier: 1
-    greatMultiplier: 1
-    goodMultiplier: 1
-    scoreMultiplier: 1
-  hardDifficulty:
-    perfectMultiplier: 0.6
-    greatMultiplier: 0.7
-    goodMultiplier: 0.8
-    scoreMultiplier: 1.5
-  perfectScore: 1000
-  greatScore: 600
-  goodScore: 300
-  missScore: -200
-  fastServePatienceRatio: 0.7
-  fastServeMultiplier: 2
-  slowServePatienceRatio: 0.3
-  slowServeMultiplier: 0.8
-  comboBonusPerCombo: 0.2
-  comboMultiplierCap: 20
   patienceBarImage: {fileID: 7482545467700558660}
   tempText: {fileID: 3151202452081607543}
   tempIconSprite: {fileID: 6365930860886145774}

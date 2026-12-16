@@ -1271,7 +1271,7 @@ MonoBehaviour:
   mobileTitleScene: Title_Mobile
   mobileSelectScene: Select_Mobile
   mobileGameScene: Game_Mobile
-  showDebugLog: 1
+  showDebugLog: 0
 --- !u!114 &1465620386
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1291,7 +1291,7 @@ MonoBehaviour:
   closeTutorialButton: {fileID: 215645882}
   titleLogoTransform: {fileID: 1685670633}
   sceneNavigator: {fileID: 1465620385}
-  showDebugLog: 1
+  showDebugLog: 0
 --- !u!114 &1465620387
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1308,7 +1308,7 @@ MonoBehaviour:
   winMatchValue: 0.5
   mobileReferenceResolution: {x: 1080, y: 1920}
   mobileMatchValue: 1
-  showDebugLog: 1
+  showDebugLog: 0
 --- !u!1 &1576683973
 GameObject:
   m_ObjectHideFlags: 0

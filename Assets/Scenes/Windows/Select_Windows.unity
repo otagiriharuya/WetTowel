@@ -1646,7 +1646,7 @@ MonoBehaviour:
   mobileTitleScene: Title_Mobile
   mobileSelectScene: Select_Mobile
   mobileGameScene: Game_Mobile
-  showDebugLog: 1
+  showDebugLog: 0
 --- !u!114 &866566456
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1663,7 +1663,7 @@ MonoBehaviour:
   winMatchValue: 0.5
   mobileReferenceResolution: {x: 1080, y: 1920}
   mobileMatchValue: 1
-  showDebugLog: 1
+  showDebugLog: 0
 --- !u!114 &866566457
 MonoBehaviour:
   m_ObjectHideFlags: 0

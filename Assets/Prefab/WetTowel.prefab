@@ -234,8 +234,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 31c5b089125293845a97f3fdf6a19499, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DraggableItem
-  returnDuration: 0.25
-  dropDetectRadius: 0.5
   showDebugLog: 0
 --- !u!114 &34277315336762726
 MonoBehaviour:
@@ -249,10 +247,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1cfd4c9709f38f74eaf57257ed22ca74, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WetTowel
-  currentTemperature: 50
-  currentState: 0
-  burntTemperature: 100
-  frozenTemperature: 0
   spriteRenderer: {fileID: 6825731814318884566}
   coldColor: {r: 0, g: 1, b: 1, a: 1}
   normalColor: {r: 1, g: 1, b: 1, a: 1}

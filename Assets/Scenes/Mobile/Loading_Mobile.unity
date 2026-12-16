@@ -156,8 +156,7 @@ MonoBehaviour:
   canvasGroup: {fileID: 312221468}
   progressBar: {fileID: 2008665597}
   progressText: {fileID: 794203293}
-  fadeDuration: 0.3
-  showDebugLog: 1
+  showDebugLog: 0
 --- !u!114 &312221467
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -174,7 +173,7 @@ MonoBehaviour:
   winMatchValue: 0.5
   mobileReferenceResolution: {x: 1080, y: 1920}
   mobileMatchValue: 1
-  showDebugLog: 1
+  showDebugLog: 0
 --- !u!225 &312221468
 CanvasGroup:
   m_ObjectHideFlags: 0

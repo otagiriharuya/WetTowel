@@ -647,7 +647,6 @@ MonoBehaviour:
   canvasGroup: {fileID: 1100470059}
   progressBar: {fileID: 80173179}
   progressText: {fileID: 1045027782}
-  fadeDuration: 0.3
   showDebugLog: 0
 --- !u!114 &1100470058
 MonoBehaviour:
