@@ -10,6 +10,7 @@ public class GameCursor : MonoBehaviour
 
     public static GameCursor Instance { get; private set; }
     public static bool IsActive => Instance != null;
+    public bool IsReleased => _released;
 
     private Image _image;
     private RectTransform _imageRt;
@@ -17,6 +18,8 @@ public class GameCursor : MonoBehaviour
     private Vector2 _screenPos; // 自前カーソルの画面位置（左下原点、ピクセル）
     private DraggableItem _dragging;
     private WetTowelStockSpawner _spawner;
+    private bool _released; // OS マウスを画面外へ解放中（ワープしない）
+    private float _edgePush; // 画面端で外向きに押し続けた量
 
     public static Vector2 ScreenPosition => Instance != null
         ? Instance._screenPos
@@ -87,6 +90,77 @@ public class GameCursor : MonoBehaviour
             Mathf.Clamp(screenPos.x, 0f, Screen.width),
             Mathf.Clamp(screenPos.y, 0f, Screen.height));
         UpdateImagePosition();
+    }
+
+    // 実マウスの移動量を処理する。画面端で外向きに押し続けると OS マウスを解放し、
+    // 画面外（別モニタなど）へ出られるようにする。ゲーム中（Playing）は解放しない。
+    public void ProcessDelta(Vector2 delta)
+    {
+        if (_released)
+            return;
+        Vector2 before = _screenPos;
+        ApplyDelta(delta);
+        if (!CanRelease())
+        {
+            _edgePush = 0f;
+            return;
+        }
+        // クランプで捨てられた外向きの移動量を積み上げる
+        Vector2 wanted = before + delta * Sensitivity;
+        float overshoot = 0f;
+        if (wanted.x < 0f) overshoot += -wanted.x;
+        if (wanted.x > Screen.width) overshoot += wanted.x - Screen.width;
+        if (wanted.y < 0f) overshoot += -wanted.y;
+        if (wanted.y > Screen.height) overshoot += wanted.y - Screen.height;
+        if (overshoot > 0f)
+        {
+            _edgePush += overshoot;
+            if (_edgePush > 160f)
+                ReleaseOsCursor();
+        }
+        else
+        {
+            _edgePush = 0f;
+        }
+    }
+
+    private bool CanRelease()
+    {
+        if (_dragging != null)
+            return false;
+        // プレイ中は画面内に留める（端のスロット操作で誤って解放しない）
+        return GameManager.Instance == null
+            || GameManager.Instance.CurrentState != GameState.Playing;
+    }
+
+    private void ReleaseOsCursor()
+    {
+        _released = true;
+        _edgePush = 0f;
+        Cursor.visible = true;
+        if (_image != null)
+            _image.enabled = false;
+    }
+
+    // OS マウスが画面内に戻ってきたら取り戻す
+    private void TryRecapture(Vector2 osPos)
+    {
+        bool inside = osPos.x > 2f && osPos.x < Screen.width - 2f
+            && osPos.y > 2f && osPos.y < Screen.height - 2f;
+        if (!inside || !Application.isFocused)
+            return;
+        _released = false;
+        _screenPos = osPos;
+        Cursor.visible = false;
+        if (_image != null)
+            _image.enabled = true;
+        UpdateImagePosition();
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (!hasFocus && !_released)
+            ReleaseOsCursor();
     }
 
     // マウスボタンを押した時と同じ処理
@@ -175,9 +249,16 @@ public class GameCursor : MonoBehaviour
         Mouse mouse = Mouse.current;
         if (mouse != null)
         {
-            Vector2 delta = mouse.delta.ReadValue();
-            ApplyDelta(delta);
-            mouse.WarpCursorPosition(_screenPos);
+            if (_released)
+            {
+                TryRecapture(mouse.position.ReadValue());
+            }
+            else
+            {
+                ProcessDelta(mouse.delta.ReadValue());
+                if (!_released)
+                    mouse.WarpCursorPosition(_screenPos);
+            }
         }
 
         // ドラッグの開始・継続・終了
