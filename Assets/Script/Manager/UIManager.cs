@@ -7,7 +7,6 @@ using UnityEngine.UI;
 
 public class UIManager : MonoBehaviour
 {
-    // 数値設定は GameBalance にまとめた（Inspectorには置かない）
     private GameBalance Balance => GameBalance.Instance;
 
     [SerializeField] private Text timeText; // 制限時間テキスト
@@ -40,11 +39,11 @@ public class UIManager : MonoBehaviour
     private int _lastDisplayedTime = -1; // 不要なテキスト更新を減らすための保持変数
     private Tween _popupTween; // ポップアップアニメーションの重複制御用
 
-    // 一時停止（Round24）
+    // 一時停止
     private bool _isPaused;
     private GameObject _pauseRoot;
 
-    // Round25: ボタンとパネルの見た目（角丸ボタン・紙テクスチャ・青海波）
+    // ボタンとパネルの見た目
     private static Sprite _btnNavySprite;
     private static Sprite _paperSprite;
     private static Sprite _waveSprite;
@@ -79,7 +78,7 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    // ボタンに角丸紺のスプライトを付ける（9-slice）。文字色は変えない。
+    // ボタンに角丸紺のスプライトを付ける
     private static void ApplyNavyButton(Button button)
     {
         if (button == null || BtnNavySprite == null)
@@ -92,7 +91,7 @@ public class UIManager : MonoBehaviour
         img.color = Color.white;
     }
 
-    // パネルの内側に青海波の帯を付ける。枠からはみ出さないよう、端から20px内側に置く。
+    // パネルの内側に青海波の帯を付ける
     private static void AddWaveBand(Transform panel, float panelW, float panelH)
     {
         if (panel == null || WaveSprite == null)
@@ -145,9 +144,7 @@ public class UIManager : MonoBehaviour
     {
         // GameManagerのイベントに登録
         if (GameManager.Instance != null)
-        {
             SubscribeEvents();
-        }
     }
 
     private void Start()
@@ -174,27 +171,22 @@ public class UIManager : MonoBehaviour
         ApplyNavyButton(restartButton);
         ApplyNavyButton(titleButton);
 
-        // リザルト画面をパネル形式に整える（暗い背景＋紙パネル＋見出しバー＋青海波）
-        RestyleResultPanel();
+        RestyleResultPanel(); // リザルト画面をパネル形式に整える
 
         // 初期状態でミス表示・時間表示を即座にUIへ適用
         if (GameManager.Instance != null)
             UpdateMissUI(GameManager.Instance.MissCount);
 
-        // チュートリアルの参照を保持する（ポーズ画面の「遊び方」や重なり順の調整に使う）
-        _tutorial = FindObjectOfType<GameTutorial>();
+        _tutorial = FindObjectOfType<GameTutorial>(); // チュートリアルの参照を保持する
 
-        // ポーズパネルを組み立てる（非表示スタート）
-        BuildPausePanel();
+        BuildPausePanel(); // ポーズパネルを組み立てる（非表示スタート）
 
-        // モード別の HUD 表示を適用する
-        ApplyModeHudVisibility();
+        ApplyModeHudVisibility(); // モード別の HUD 表示を適用する
 
-        // ヒントバーとスロットの文字ラベルを隠す（情報は HowTo・ポーズ画面に残す）
-        HideHintBarAndSlotLabels();
+        HideHintBarAndSlotLabels(); // ヒントバーとスロットの文字ラベルを隠す
     }
 
-    // P キーで一時停止・再開する（ゲーム中のみ）
+    // P キーで一時停止・再開する
     private void Update()
     {
         if (GameManager.Instance == null)
@@ -259,13 +251,11 @@ public class UIManager : MonoBehaviour
             return;
         }
 
-        // エンドレス（ミス表示はUpdateMissUI側で専任制御するためスルー）
+        // エンドレス
         if (currentMode == "ENDLESS")
-        {
             return;
-        }
 
-        // スタンダード / スコアアタック（残り時間をカウントダウン）
+        // スタンダード / スコアアタック
         int displayTime = Mathf.CeilToInt(timeValue);
 
         if (displayTime != _lastDisplayedTime)
@@ -273,7 +263,7 @@ public class UIManager : MonoBehaviour
             _lastDisplayedTime = displayTime;
             timeText.text = $"TIME: {displayTime}";
 
-            // 残り時間わずかで赤字化＆拡大アピール（DOTween）
+            // 残り時間わずかで赤字化＆拡大アピール
             if (timeValue <= Balance.warningThreshold && timeValue > 0)
             {
                 timeText.color = warningTimeColor;
@@ -481,8 +471,6 @@ public class UIManager : MonoBehaviour
     }
 
     // モード別専用リザルト画面の組み立てと表示
-    // リザルト画面の見た目：居酒屋の背景を暗くして、紙パネルに見出しバーと青海波を付ける。
-    // 星は中央上、内訳は左、スコアは右、ボタンは横並び。表示内容は変えない。
     private void RestyleResultPanel()
     {
         if (resultPanel == null)
@@ -500,7 +488,7 @@ public class UIManager : MonoBehaviour
             return;
         Transform parent = bg.parent;
 
-        // 背景は暗く透かす（居酒屋が見える）
+        // 背景は暗く透かす
         Image bgImg = bg.GetComponent<Image>();
         if (bgImg != null)
         {
@@ -510,7 +498,7 @@ public class UIManager : MonoBehaviour
 
         int insertAt = bg.GetSiblingIndex() + 1;
 
-        // 紺の枠（太め：小さい画面でも消えないように）
+        // 紺の枠
         GameObject frame = new GameObject("ResultFrame", typeof(RectTransform), typeof(Image));
         frame.transform.SetParent(parent, false);
         frame.transform.SetSiblingIndex(insertAt++);
@@ -558,7 +546,7 @@ public class UIManager : MonoBehaviour
         }
         panelImg.raycastTarget = false;
 
-        // 紺の見出しバー（パネル上部）
+        // 紺の見出しバー
         GameObject header = new GameObject("ResultHeaderBar", typeof(RectTransform), typeof(Image));
         header.transform.SetParent(parent, false);
         header.transform.SetSiblingIndex(insertAt++);
@@ -573,7 +561,7 @@ public class UIManager : MonoBehaviour
         headerImg.color = _pauseNavy;
         headerImg.raycastTarget = false;
 
-        // 青海波の帯（枠の内側）
+        // 青海波の帯
         if (WaveSprite != null)
         {
             GameObject wave = new GameObject("ResultWaveBand", typeof(RectTransform), typeof(Image));
@@ -591,7 +579,7 @@ public class UIManager : MonoBehaviour
             waveImg.raycastTarget = false;
         }
 
-        // タイトルを見出しバーの中へ（クリーム色）
+        // タイトルを見出しバーの中へ
         if (resultTitleText != null)
         {
             RectTransform rt = resultTitleText.rectTransform;
@@ -679,7 +667,7 @@ public class UIManager : MonoBehaviour
         if (resultPanel == null || GameManager.Instance == null)
             return;
 
-        // リザルト表示時は HUD を隠す（情報はパネル内に全部ある）
+        // リザルト表示時はHUDを隠す
         if (timeText != null) timeText.gameObject.SetActive(false);
         if (scoreText != null) scoreText.gameObject.SetActive(false);
         if (comboText != null) comboText.gameObject.SetActive(false);

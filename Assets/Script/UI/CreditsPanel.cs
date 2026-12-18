@@ -1,8 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// クレジット画面。タイトル画面の「クレジット」ボタンから開く。
-// 設定画面（SettingsPanel）と同じ紺×クリームのパネルで、実行時に組み立てる。
 public class CreditsPanel : MonoBehaviour
 {
     private GameObject _root;
@@ -141,7 +139,7 @@ public class CreditsPanel : MonoBehaviour
 
         // 本文は左揃えのブロックを中央に置く
         float x = 300f;
-        MakeLabel(parent, "Maker", "制作　　　　小田切遙陽", x, 330f, 900f, 52f, 38, TextAnchor.MiddleLeft, _ink, false);
+        MakeLabel(parent, "Maker", "制作　　　　", x, 330f, 900f, 52f, 38, TextAnchor.MiddleLeft, _ink, false);
         MakeLabel(parent, "Sound", "サウンド　　自作", x, 398f, 900f, 52f, 38, TextAnchor.MiddleLeft, _ink, false);
         MakeLabel(parent, "Engine", "エンジン　　Unity / DOTween", x, 466f, 900f, 52f, 38, TextAnchor.MiddleLeft, _ink, false);
 

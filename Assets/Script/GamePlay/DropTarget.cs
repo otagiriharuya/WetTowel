@@ -12,7 +12,6 @@ public enum TargetType
 
 public class DropTarget : MonoBehaviour
 {
-    // 数値設定は GameBalance にまとめた（Inspectorには置かない）
     private GameBalance Balance => GameBalance.Instance;
 
     [SerializeField] private TargetType targetType = TargetType.WarmerSlot;
@@ -47,7 +46,7 @@ public class DropTarget : MonoBehaviour
     // おしぼりがドロップされた時の受け入れ判定
     public bool TryAcceptWetTowel(WetTowel wetTowel)
     {
-        // 既に他の品がある場合は受け入れ不可（ゴミ箱以外）
+        // 既に他の品がある場合は受け入れ不可
         if (IsOccupied && targetType != TargetType.TrashCan)
         {
             if (showDebugLog)
@@ -111,7 +110,7 @@ public class DropTarget : MonoBehaviour
         transform.DOKill();
         wetTowel.transform.DOMove(transform.position, Balance.snapDuration).SetEase(Ease.OutQuad); // 枠の中心へ滑らかにスナップ移動
 
-        // 「カチッ」とはまったような打撃感演出（パンチスケール）
+        // 「カチッ」とはまったような打撃感演出
         transform.DOPunchScale(new Vector3(0.1f, 0.1f, 0), 0.15f, 10, 1f);
 
         if (showDebugLog)

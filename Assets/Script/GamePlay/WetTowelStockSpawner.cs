@@ -3,7 +3,6 @@ using DG.Tweening;
 
 public class WetTowelStockSpawner : MonoBehaviour
 {
-    // 数値設定は GameBalance にまとめた（Inspectorには置かない）
     private GameBalance Balance => GameBalance.Instance;
 
     [SerializeField] private GameObject wetTowelPrefab; // 生成するおしぼりのプレハブ
@@ -14,8 +13,7 @@ public class WetTowelStockSpawner : MonoBehaviour
     private GameObject _currentDraggedObject;
     private DraggableItem _currentDraggableItem;
 
-    // ストック部分でドラッグが開始された瞬間（GameCursor から呼ぶ。worldPos はカーソルのワールド位置）
-    // 生成したおしぼりを返す。プレイ中でなければ生成せず null を返す。
+    // ストック部分でドラッグが開始された瞬間生成したおしぼりを生成
     public DraggableItem BeginDragAt(Vector3 worldPos)
     {
         if (wetTowelPrefab == null)
@@ -49,7 +47,7 @@ public class WetTowelStockSpawner : MonoBehaviour
         return _currentDraggableItem;
     }
 
-    // ドラッグ終了時に GameCursor から呼ぶ（以降の操作はおしぼり自身が受付）
+    // ドラッグ終了時にGameCursorから呼ぶ
     public void NotifyDragEnded()
     {
         _currentDraggedObject = null;

@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 internal static class SetupHelpers
 {
+    // スプライトのインポート設定
     internal static void SetSpriteImport(string path, int pixelsPerUnit)
     {
         TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
@@ -19,6 +20,7 @@ internal static class SetupHelpers
         importer.SaveAndReimport();
     }
 
+    // スプライトのロード
     internal static Sprite LoadSprite(string path)
     {
         Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
@@ -50,6 +52,7 @@ internal static class SetupHelpers
         rt.offsetMax = Vector2.zero;
     }
 
+    // 指定した親が存在するか
     internal static bool HasAncestor(Transform t, string name)
     {
         Transform p = t.parent;
@@ -73,6 +76,7 @@ internal static class SetupHelpers
         return null;
     }
 
+    // 子孫を名前で探す
     internal static GameObject FindInChildren(Transform parent, string name)
     {
         if (parent.gameObject.name == name)
@@ -86,6 +90,7 @@ internal static class SetupHelpers
         return null;
     }
 
+    // Canvasを探す
     internal static Canvas FindMainCanvas()
     {
         foreach (Canvas c in Object.FindObjectsOfType<Canvas>(true))
@@ -96,6 +101,7 @@ internal static class SetupHelpers
         return null;
     }
 
+    // アンカーと位置をまとめて設定
     internal static void SetAnchored(RectTransform rt, Vector2 anchorMin, Vector2 anchorMax,
         Vector2 anchoredPosition, Vector2 sizeDelta)
     {
@@ -105,6 +111,7 @@ internal static class SetupHelpers
         rt.sizeDelta = sizeDelta;
     }
 
+    // テキストボタン作成
     internal static Button CreateTextButton(Transform parent, string name, string label, Font font, Color bgColor)
     {
         GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
@@ -130,6 +137,7 @@ internal static class SetupHelpers
         return button;
     }
 
+    // ラベル作成
     internal static Text CreateLabel(Transform parent, string name, string content, Font font)
     {
         GameObject go = new GameObject(name, typeof(RectTransform), typeof(Text));

@@ -14,7 +14,7 @@ public class HowToPlayPanel : MonoBehaviour
     [SerializeField] private Font boldFont; // 表の太字セル用の太字フォント（未設定の時は bodyText のフォントを使う）
     [SerializeField] private Font regularFont; // 表の通常セル用の通常フォント（未設定の時は bodyText のフォントを使う）
 
-    // 各ページの表（実行時に作る。文バージョンは FlowPages / RulesPages に残し、表が出せない時の予備にする）
+    // 各ページの表
     private GameObject _tableRoot;
     private Sprite _tableWhiteSprite;
     // ゲームの配色
@@ -27,7 +27,7 @@ public class HowToPlayPanel : MonoBehaviour
     private static readonly Color TableLeafGreen = new Color(0.29f, 0.49f, 0.35f, 1f);
     private static readonly Color TableCoolBlue = new Color(0.23f, 0.43f, 0.65f, 1f);
 
-    // Round25: ボタンとパネルの見た目（角丸ボタン・紙テクスチャ・紺バー）
+    // ボタンとパネルの見た目
     private static Sprite _btnCreamSprite;
     private static Sprite _btnNavySprite;
     private static Sprite _paperSprite;
@@ -63,7 +63,7 @@ public class HowToPlayPanel : MonoBehaviour
         }
     }
 
-    // Round26: 青海波の帯（ポーズ・設定パネルと同じ）
+    // 青海波の帯
     private static Sprite _waveSprite;
 
     private static Sprite WaveSprite
@@ -76,8 +76,7 @@ public class HowToPlayPanel : MonoBehaviour
         }
     }
 
-    // ボタンに角丸クリームのスプライトを付ける。文字色は変えない。
-    // 小さいボタン（前へ／次へ）は 9-slice の縁がはみ出すので伸ばして付ける。
+    // ボタンに角丸クリームのスプライトを付ける
     private static void ApplyCreamButton(Button button, bool sliced)
     {
         if (button == null || BtnCreamSprite == null)
@@ -90,10 +89,10 @@ public class HowToPlayPanel : MonoBehaviour
         img.color = Color.white;
     }
 
-    // 説明の数字は GameBalance から読む。値を変えれば説明も変わる。
+    // 説明の数字はGameBalanceから読む
     private static GameBalance Balance => GameBalance.Instance;
 
-    // 整数なら小数点なしで出す（60、+2、-2 など）
+    // 整数なら小数点なしで出す
     private static string Num(float v)
     {
         return v == Mathf.Floor(v) ? ((int)v).ToString() : v.ToString("0.#");
@@ -137,8 +136,7 @@ public class HowToPlayPanel : MonoBehaviour
         ShowPage(_currentPage);
     }
 
-    // パネル背景を紙テクスチャ＋紺の枠に、見出しを紺バー＋クリーム文字に、
-    // 前へ／次へボタンに角丸クリームを付ける。表（v4）の色は変えない。
+    // パネル背景
     private void RestylePanel()
     {
         if (_restyled)
@@ -156,7 +154,7 @@ public class HowToPlayPanel : MonoBehaviour
             panelImg.color = Color.white;
         }
 
-        // 紺の枠（パネルより少し大きくして縁にする。パネルの後ろに置く）
+        // 紺の枠
         RectTransform panelRt = panelTf as RectTransform;
         if (panelRt != null)
         {
@@ -181,8 +179,7 @@ public class HowToPlayPanel : MonoBehaviour
             frame.transform.SetSiblingIndex(panelTf.GetSiblingIndex());
         }
 
-        // Round26: 見出しバーをパネル最上部へ（ポーズ・設定パネルと同じ形）。
-        // パネルは 1500x1000 中央配置。見出しバーは上端から 110px、中心 y=+445。
+        // 見出しバーをパネル最上部へ
         if (headingText != null)
         {
             GameObject bar = new GameObject("HeadingBar", typeof(RectTransform), typeof(Image));
@@ -208,7 +205,7 @@ public class HowToPlayPanel : MonoBehaviour
             headingText.color = TableCream;
         }
 
-        // 青海波の帯を下の枠の内側へ（枠から飛び出さない位置）
+        // 青海波の帯を下の枠の内側へ
         if (WaveSprite != null)
         {
             GameObject wave = new GameObject("WaveBand", typeof(RectTransform), typeof(Image));
@@ -276,9 +273,7 @@ public class HowToPlayPanel : MonoBehaviour
     {
         _currentPage = Mathf.Clamp(pageIndex, 0, Pages.Length - 1);
 
-        // ページの1行目を見出し、残りを本文に分ける。
-        // 見出しは中央寄せ、本文は中央に置いたブロックの中で左揃えにする。
-        // headingText が未設定の場合は従来通り全文を bodyText に入れる。
+        // ページの1行目を見出し、残りを本文に分ける
         string page = Pages[_currentPage];
         if (headingText != null)
         {
@@ -312,7 +307,7 @@ public class HowToPlayPanel : MonoBehaviour
         UpdateTable();
     }
 
-    // 各ページの表の定義。見出し、行、導入文、注釈、列の位置と幅、行の高さ、太字にする列、列ごとの配置、セルの色。
+    // 各ページの表の定義
     private class TableDef
     {
         public string[] headers;
@@ -325,11 +320,11 @@ public class HowToPlayPanel : MonoBehaviour
         public int labelCol = 0;
         public TextAnchor[] aligns;
         public Color[,] cellColors;
-        public string[] illustrations; // Round26: 表の上に出す絵（Resources のスプライト名、1〜2枚）
-        public bool illustrationFrame; // 絵をゲーム中のスロットの枠（紺の角丸＋クリーム）付きで出す
+        public string[] illustrations; // 表の上に出す絵
+        public bool illustrationFrame; // 絵をゲーム中のスロットの枠付きで出す
     }
 
-    // 今のページの表の定義を返す。表のないページはないが、念のため null もありうる。
+    // 今のページの表の定義を返す
     private TableDef GetTableDef()
     {
         if (kind == PanelKind.Flow)
@@ -450,7 +445,7 @@ public class HowToPlayPanel : MonoBehaviour
         };
     }
 
-    // 今のページの表を出す。表を作れなかった時は本文を出したままにする（文バージョンが予備になる）。
+    // 今のページの表を出す
     private void UpdateTable()
     {
         TableDef def = GetTableDef();
@@ -467,8 +462,7 @@ public class HowToPlayPanel : MonoBehaviour
         _tableRoot.SetActive(true);
     }
 
-    // 表を作る。紺のヘッダー帯、白・クリームのゼブラ行、太字の紺の見出し列、縦の線、意味のある色。
-    // レイアウトはタイトル画面の遊び方パネル（1920×1080）に合わせる。作れなかったら false を返す。
+    // 表を作る
     private bool BuildTable(TableDef def)
     {
         if (bodyText == null || bodyText.font == null || def == null)
@@ -492,7 +486,7 @@ public class HowToPlayPanel : MonoBehaviour
         Font font = bodyText.font;
         int fontSize = bodyText.fontSize;
         Color ink = bodyText.color;
-        Color lineLight = Color.black; // 表の線は黒（背景と同化させない）
+        Color lineLight = Color.black; // 表の線は黒
         Transform parent = root.transform;
         int nRows = def.rows.GetLength(0);
         int nCols = def.headers.Length;
@@ -500,9 +494,7 @@ public class HowToPlayPanel : MonoBehaviour
         float tableRight = def.colX[nCols - 1] + def.colW[nCols - 1];
         float tableW = tableRight - tableLeft;
 
-        // Round26: 内容（絵・導入文・表・注釈）全体を、見出しバー（下端 y=150）と
-        // 前へ／次へ（上端 y=884）の間の中央に置く。座標は画面 1920x1080 の上端から。
-        // 枠付き（スロット）の絵は外枠 260 角、枠なし（客）は高さ 240
+        // ないよう全体を、見出しバー
         float illustH = def.illustrationFrame ? 236f : 240f;
         float illustGap = def.illustrationFrame ? 20f : 28f;
         float contentH = 70f + nRows * def.rowH;
@@ -539,7 +531,7 @@ public class HowToPlayPanel : MonoBehaviour
                 }
                 if (def.illustrationFrame)
                 {
-                    // ゲーム中のスロットと同じ形: 紺の角丸枠＋クリームの内側＋アイコン
+                    // ゲーム中のスロットと同じ形
                     MakeTableRect(parent, "SlotFrame" + i, x, y, illustH, illustH, Color.white);
                     Image frameImg = parent.Find("SlotFrame" + i).GetComponent<Image>();
                     if (BtnNavySprite != null)
@@ -612,7 +604,7 @@ public class HowToPlayPanel : MonoBehaviour
             }
         }
         float yBottom = yRow + nRows * def.rowH;
-        // 線は太めにする（画面が小さいと細い線は消えてしまうため）
+        // 線は太めにする
         for (int c = 0; c <= nCols; c++)
         {
             float xLine = (c == nCols) ? tableRight - 5f : def.colX[c] - 2f;
@@ -639,8 +631,7 @@ public class HowToPlayPanel : MonoBehaviour
         GameObject go = new GameObject(name, typeof(Text));
         go.transform.SetParent(parent, false);
         Text t = go.GetComponent<Text>();
-        // 太さで書体を使い分ける。bodyText のフォントは太字（見出し・本文が太字のため）なので、
-        // 通常セルには regularFont が要る。未設定の時は渡された font にフォールバックする。
+        // 太さで書体を使い分ける
         if (style == FontStyle.Bold)
             t.font = boldFont != null ? boldFont : font;
         else
@@ -662,6 +653,7 @@ public class HowToPlayPanel : MonoBehaviour
         return t;
     }
 
+    // 表のセルや線の背景を作る
     private void MakeTableRect(Transform parent, string name, float x, float yTop, float w, float h, Color color)
     {
         if (_tableWhiteSprite == null)

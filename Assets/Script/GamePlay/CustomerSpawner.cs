@@ -5,17 +5,11 @@ using DG.Tweening;
 
 public class CustomerSpawner : MonoBehaviour
 {
-    // 数値設定は GameBalance にまとめた（Inspectorには置かない）
     private GameBalance Balance => GameBalance.Instance;
 
     [SerializeField] private GameObject customerPrefab;  // 客のプレハブ
     [SerializeField] private Transform spawnPoint; // 客が生成される初期位置
     [SerializeField] private Transform[] counterSeats; // 客が着席するカウンター位置
-
-
-
-
-    // スポーン制御：提供可能な客の人数で次の客までの間隔を変える
 
     [SerializeField] private bool showDebugLog = true; // デバッグログの表示切り替え
 
@@ -32,6 +26,7 @@ public class CustomerSpawner : MonoBehaviour
         StartCoroutine(SpawnLoop()); // スポーンループを開始
     }
 
+    // スポーンループ
     private IEnumerator SpawnLoop()
     {
         while (true)
@@ -113,7 +108,7 @@ public class CustomerSpawner : MonoBehaviour
         return 1.0f; // NORMAL
     }
 
-    // 難易度に応じた移動時間の倍率を取得（HARDほど移動速度が速い＝時間が短い）
+    // 難易度に応じた移動時間の倍率を取得
     private float GetDifficultyMoveDuration()
     {
         if (GameManager.Instance == null)
@@ -127,7 +122,7 @@ public class CustomerSpawner : MonoBehaviour
         return Balance.baseMoveDuration;
     }
 
-    // 提供可能な客（着席済み・未提供）の人数を数える
+    // 提供可能な客の人数を数える
     private int CountServableCustomers()
     {
         if (_seatOccupants == null)

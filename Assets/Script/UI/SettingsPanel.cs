@@ -14,7 +14,7 @@ public class SettingsPanel : MonoBehaviour
     private Color _cream = new Color(0.968f, 0.937f, 0.847f, 1f);
     private Color _ink = new Color(0.2f, 0.2f, 0.2f, 1f);
 
-    // Round25: ボタンとパネルの見た目（角丸ボタン・紙テクスチャ・青海波）
+    // ボタンとパネルの見た目
     private static Sprite _btnNavySprite;
     private static Sprite _paperSprite;
     private static Sprite _waveSprite;
@@ -67,7 +67,7 @@ public class SettingsPanel : MonoBehaviour
         _root.SetActive(false);
     }
 
-    // パネルが開いているかどうか（ポーズ画面から再開時に閉じる判定に使う）
+    // パネルが開いているかどうか
     public bool IsOpen => _root != null && _root.activeSelf;
 
     public void Open()
@@ -83,7 +83,7 @@ public class SettingsPanel : MonoBehaviour
         _root.SetActive(false);
     }
 
-    // パネルを開く時と画面設定を変えた時に、全コントロールを今の状態に合わせる。
+    // パネルを開く時と画面設定を変えた時に、全コントロールを今の状態に合わせる
     private void Refresh()
     {
         AudioManager am = AudioManager.Instance;
@@ -121,7 +121,7 @@ public class SettingsPanel : MonoBehaviour
         dim.sprite = WhiteSprite;
         dim.color = new Color(0f, 0f, 0f, 0.4f);
 
-        // 紺の枠（クリームのパネルより少し大きくして縁にする）
+        // 紺の枠
         GameObject frame = new GameObject("Frame", typeof(RectTransform), typeof(Image));
         frame.transform.SetParent(_root.transform, false);
         RectTransform frameRt = frame.GetComponent<RectTransform>();
@@ -142,7 +142,7 @@ public class SettingsPanel : MonoBehaviour
         panelRt.anchorMax = new Vector2(0.5f, 0.5f);
         panelRt.pivot = new Vector2(0.5f, 0.5f);
         panelRt.anchoredPosition = Vector2.zero;
-        panelRt.sizeDelta = new Vector2(1400f, 960f); // タイトル画面の設定ボタン（y=-400）まで隠れる高さにする
+        panelRt.sizeDelta = new Vector2(1400f, 960f); // タイトル画面の設定ボタン
         Image panelImg = panel.GetComponent<Image>();
         if (PaperSprite != null)
         {
@@ -156,7 +156,7 @@ public class SettingsPanel : MonoBehaviour
             panelImg.color = _cream;
         }
 
-        // 紺の見出しバー（ポーズ画面と同じ色）
+        // 紺の見出しバー
         GameObject headerBar = new GameObject("HeaderBar", typeof(RectTransform), typeof(Image));
         headerBar.transform.SetParent(panel.transform, false);
         RectTransform headerRt = headerBar.GetComponent<RectTransform>();
@@ -227,7 +227,7 @@ public class SettingsPanel : MonoBehaviour
             RefreshTutorialButton();
         });
 
-        // 青海波の帯（枠の内側に収める。閉じるボタンの下）
+        // 青海波の帯
         if (WaveSprite != null)
         {
             GameObject waveGo = new GameObject("WaveBand", typeof(RectTransform), typeof(Image));

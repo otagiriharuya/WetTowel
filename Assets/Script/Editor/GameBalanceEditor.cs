@@ -1,15 +1,13 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
 using System.Reflection;
 using UnityEditor;
 using UnityEditor.SceneManagement;
-using UnityEngine;
-using UnityEngine.SceneManagement;
 
-// GameBalance の全体デバッグログを切り替えると、
-// 全シーン・全プレハブの個別 showDebugLog も同じ値に連動させる。
-// 個別のチェックボックスはそのまま使える（全体は一斉設定のスイッチ）。
 [CustomEditor(typeof(GameBalance))]
 public class GameBalanceEditor : Editor
 {
+    // GameBalanceのインスペクターでプロジェクト全体のデバッグログを設定するチェックボックスを追加
     public override void OnInspectorGUI()
     {
         serializedObject.Update();
@@ -21,6 +19,7 @@ public class GameBalanceEditor : Editor
             SyncAll(prop.boolValue);
     }
 
+    // プロジェクト全体のデバッグログを設定
     public static void SyncAll(bool value)
     {
         int changed = 0;
@@ -56,8 +55,8 @@ public class GameBalanceEditor : Editor
             if (n > 0)
             {
                 EditorSceneManager.MarkSceneDirty(scene);
-                // 開いていたシーンは保存しない（編集中の変更を巻き込まないため）。
-                // 開いていなかったシーンは保存して閉じる。
+                // 開いていたシーンは保存しない（編集中の変更を巻き込まないため）
+                // 開いていなかったシーンは保存
                 if (!wasLoaded)
                     EditorSceneManager.SaveScene(scene);
             }

@@ -4,9 +4,7 @@ using DG.Tweening;
 
 public class DraggableItem : MonoBehaviour
 {
-    // 数値設定は GameBalance にまとめた（Inspectorには置かない）
     private GameBalance Balance => GameBalance.Instance;
-
 
     [SerializeField] private bool showDebugLog = true; // デバッグログの表示切り替え
 
@@ -17,7 +15,7 @@ public class DraggableItem : MonoBehaviour
     private Camera _mainCamera;
 
     private Sequence _activeSequence; // DOTweenの一連のアニメーションを安全に一元管理するシーケンス
-    private bool _isSpawnedFromStock = false; // ストックから生成された直後（未設置）の状態か
+    private bool _isSpawnedFromStock = false; // ストックから生成された直後の状態か
 
     private void Awake()
     {
@@ -33,7 +31,7 @@ public class DraggableItem : MonoBehaviour
         _stockSpawnPosition = stockPosition;
     }
 
-    // ドラッグ開始処理（GameCursor から呼ぶ。worldPos はカーソルのワールド位置）
+    // ドラッグ開始処理
     public void BeginDragAt(Vector3 worldPos)
     {
         // プレイ中以外はドラッグ操作を無効化
@@ -60,19 +58,19 @@ public class DraggableItem : MonoBehaviour
             Debug.Log($"<color=cyan>[ドラッグ開始]</color> {gameObject.name} | 開始位置: {_startPosition}");
     }
 
-    // ドラッグ中処理。おしぼりはカーソルに1:1で追従する（感度はカーソル側でかける）。
+    // ドラッグ中処理
     public void DragTo(Vector3 worldPos)
     {
         transform.position = new Vector3(worldPos.x, worldPos.y, transform.position.z) + _dragOffset;
     }
 
-    // ドラッグ終了処理（GameCursor から呼ぶ）
+    // ドラッグ終了処理
     public void EndDragAt()
     {
         if (showDebugLog)
             Debug.Log($"<color=yellow>【ドラッグ終了】</color> {gameObject.name} | 離した位置: {transform.position}");
 
-        // 離した位置の周辺にある DropTarget を検索（自身のColliderは除外）
+        // 離した位置の周辺にある DropTargetを検索（自身のColliderは除外）
         Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, Balance.dropDetectRadius);
         DropTarget selectedTarget = null;
         WetTowel myWetTowel = GetComponent<WetTowel>();
@@ -149,7 +147,7 @@ public class DraggableItem : MonoBehaviour
         {
             success = selectedTarget.TryAcceptWetTowel(myWetTowel); // ターゲットへのドロップを試みる
 
-            // ドロップに成功した場合、新しい枠の参照を保持する（ゴミ箱や客以外）
+            // ドロップに成功した場合、新しい枠の参照を保持する
             if (success)
             {
                 _currentMountedTarget = selectedTarget;
@@ -157,12 +155,12 @@ public class DraggableItem : MonoBehaviour
             }
         }
 
-        // ドロップ失敗（何もない場所で離した / 枠が埋まっていた / 提供不可）場合の復帰・破棄処理
+        // ドロップ失敗の場合の復帰・破棄処理
         if (!success)
             HandleDropFailure();
     }
 
-    // ドラッグの取り消し（ポーズ時に GameCursor から呼ぶ。提供せず元の場所へ戻す）
+    // ドラッグの取り消し
     public void CancelDrag()
     {
         HandleDropFailure();

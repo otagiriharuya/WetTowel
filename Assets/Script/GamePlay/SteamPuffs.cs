@@ -5,6 +5,7 @@ public class SteamPuffs : MonoBehaviour
 {
     private void Start()
     {
+        // スチームの噴出演出
         int i = 0;
         foreach (Transform child in transform)
         {

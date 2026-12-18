@@ -5,7 +5,7 @@ public class AudioManager : MonoBehaviour
 {
     public static AudioManager Instance { get; private set; }
 
-    // 現在の音量（実行中の状態）。初期値は GameBalance、保存があればそちらを使う
+    // 現在の音量
     private float bgmVolume;
     private float seVolume;
 
@@ -37,20 +37,17 @@ public class AudioManager : MonoBehaviour
         return _seCounts.TryGetValue(seName, out var n) ? n : 0;
     }
 
-    // BGM が再生中かどうか
-    public bool IsBgmPlaying => _bgmSource != null && _bgmSource.isPlaying;
+    public bool IsBgmPlaying => _bgmSource != null && _bgmSource.isPlaying; // BGM が再生中かどうか
+  
+    public string CurrentBgmName { get; private set; } = ""; // 現在流れているBGMの名前
+   
+    public bool IsBgmClipLoaded => _bgmClips.Count > 0; // BGMが読み込めているかどうか
 
-    // 現在流れているBGMの名前
-    public string CurrentBgmName { get; private set; } = "";
-
-    // BGMが読み込めているかどうか
-    public bool IsBgmClipLoaded => _bgmClips.Count > 0;
-
-    // 現在の音量（0〜1）。設定パネルがスライダーの初期値に使う。
+    // 現在の音量
     public float BgmVolume => bgmVolume;
     public float SeVolume => seVolume;
 
-    // 音量を変更して保存する。設定パネルから呼ぶ。
+    // 音量を変更して保存する
     public void SetBgmVolume(float v)
     {
         bgmVolume = Mathf.Clamp01(v);
@@ -90,7 +87,7 @@ public class AudioManager : MonoBehaviour
         _seSource.playOnAwake = false;
         _seSource.volume = seVolume;
 
-        // 保存された音量を読み込む（未保存時は GameBalance の初期値）
+        // 保存された音量を読み込む
         bgmVolume = PlayerPrefs.GetFloat("Setting_BgmVolume", GameBalance.Instance.defaultBgmVolume);
         seVolume = PlayerPrefs.GetFloat("Setting_SeVolume", GameBalance.Instance.defaultSeVolume);
         _bgmSource.volume = bgmVolume;

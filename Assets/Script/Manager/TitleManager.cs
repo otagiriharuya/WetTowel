@@ -15,7 +15,7 @@ public class TitleManager : MonoBehaviour
 
     [SerializeField] private bool showDebugLog = true; // デバッグログの表示切り替え
 
-    // Round25: ボタンとパネルの見た目（角丸ボタン・紙テクスチャ）
+    // ボタンとパネルの見た目
     private static Sprite _btnCreamSprite;
     private static Sprite _paperSprite;
     private static Sprite _whiteSprite;
@@ -55,7 +55,7 @@ public class TitleManager : MonoBehaviour
         }
     }
 
-    // ボタンに角丸クリームのスプライトを付ける（9-slice）。文字色は変えない。
+    // ボタンに角丸クリームのスプライトを付ける
     private static void ApplyCreamButton(Button button)
     {
         if (button == null || BtnCreamSprite == null)
@@ -70,48 +70,33 @@ public class TitleManager : MonoBehaviour
 
     private void Start()
     {
-        // 仮想マウスはタイトルでも使い続ける（消さない）。設定画面で感度を変えたら
-        // その場でカーソルの速さが変わるので、設定した感触をすぐ確かめられる。
-        GameCursor.EnsureCreated();
+        GameCursor.EnsureCreated(); // 仮想マウスはタイトルでも使い続ける
 
-        // タイトル画面の BGM を流す
-        AudioManager.Instance?.PlayTitleBgm();
+        AudioManager.Instance?.PlayTitleBgm(); // タイトル画面のBGMを流す
 
         // チュートリアルパネルは非表示
         if (tutorialPanel != null)
-        {
             tutorialPanel.SetActive(false);
-        }
 
         // ボタンイベントの登録
         if (startButton != null)
-        {
             startButton.onClick.AddListener(OnStartButtonClicked);
-        }
         if (tutorialButton != null)
-        {
             tutorialButton.onClick.AddListener(OnTutorialButtonClicked);
-        }
         if (exitButton != null)
-        {
             exitButton.onClick.AddListener(OnExitButtonClicked);
-        }
         if (closeTutorialButton != null)
-        {
             closeTutorialButton.onClick.AddListener(OnCloseTutorialButtonClicked);
-        }
 
-        // ボタンとロゴの見た目を整える（設定ボタンは遊び方ボタンの複製なので、先に整えておく）
+        // ボタンとロゴの見た目を整える
         RestyleTitleButtons();
         RestyleLogo();
 
-        // 設定ボタン（遊び方ボタンを複製して下に置く）と設定パネルを作る
-        SetupSettingsButton();
+        SetupSettingsButton(); // 設定ボタンと設定パネルを作る
 
-        // クレジットボタン（左下）とバージョン表記（右下）
-        SetupCreditsButton();
+        SetupCreditsButton(); // クレジットボタンとバージョン表記
 
-        // タイトルロゴの登場演出（DOTween）
+        // タイトルロゴの登場演出
         if (titleLogoTransform != null)
         {
             titleLogoTransform.localScale = Vector3.zero;
@@ -122,7 +107,7 @@ public class TitleManager : MonoBehaviour
             Debug.Log("<color=cyan>【タイトル画面】</color> 初期化が完了しました。");
     }
 
-    // タイトルの3つのボタンに角丸クリームのスプライトを付ける。
+    // タイトルの3つのボタンに角丸クリームのスプライトを付ける
     private void RestyleTitleButtons()
     {
         ApplyCreamButton(startButton);
@@ -130,7 +115,7 @@ public class TitleManager : MonoBehaviour
         ApplyCreamButton(exitButton);
     }
 
-    // タイトルロゴを居酒屋の暖簾にする。文字はクリーム色で大きく。
+    // タイトルロゴを居酒屋の暖簾にする
     private void RestyleLogo()
     {
         if (titleLogoTransform == null)
@@ -161,7 +146,7 @@ public class TitleManager : MonoBehaviour
         }
     }
 
-    // 設定ボタンは遊び方ボタンの見た目をそのまま複製する。シーン変更はしない。
+    // 設定ボタンは遊び方ボタンの見た目をそのまま複製
     private void SetupSettingsButton()
     {
         if (tutorialButton == null)
@@ -175,8 +160,7 @@ public class TitleManager : MonoBehaviour
         RectTransform srt = settingsButton.GetComponent<RectTransform>();
         if (srt != null)
         {
-            // 終了ボタン（EndButton）が (0,-400) にあるため、設定ボタンは左上に小さく置く。
-            // 以前は (0,-400) に置いて終了ボタンを完全に覆い、終了できなくなっていた。
+            // 終了ボタン（EndButton）が (0,-400) にあるため、設定ボタンは左上に小さく置く
             srt.anchorMin = new Vector2(0f, 1f);
             srt.anchorMax = new Vector2(0f, 1f);
             srt.pivot = new Vector2(0f, 1f);
@@ -186,17 +170,17 @@ public class TitleManager : MonoBehaviour
         Text label = settingsButton.GetComponentInChildren<Text>();
         if (label != null)
         {
-            label.text = "\u8a2d\u5b9a"; // Shift-JIS ファイルのため日本語はエスケープする（UTF-8 誤読で文字化けするため）
+            label.text = "\u8a2d\u5b9a";
             label.fontSize = 32;
         }
 
-        // 設定パネルは Canvas 直下に実行時に作る（SettingsPanel が UI を組み立てる）
+        // 設定パネルは Canvas 直下に実行時に作る
         Canvas canvas = GetComponentInParent<Canvas>();
         if (canvas == null)
             return;
         GameObject panelGo = new GameObject("SettingsPanel", typeof(SettingsPanel));
         panelGo.transform.SetParent(canvas.transform, false);
-        // 遊び方パネルの直前に置く（HowTo表示時に設定UIが前に出ないように）。
+        // 遊び方パネルの直前に置く
         if (tutorialPanel != null)
             panelGo.transform.SetSiblingIndex(tutorialPanel.transform.GetSiblingIndex());
         SettingsPanel settingsPanel = panelGo.GetComponent<SettingsPanel>();
@@ -273,19 +257,15 @@ public class TitleManager : MonoBehaviour
 
         // ボタンクリック時のフィードバック演出を挟んでから遷移
         if (startButton != null)
-        {
             startButton.transform.DOPunchScale(Vector3.one * 0.1f, 0.15f, 10, 1f);
-        }
 
         AudioManager.Instance?.PlayStart();
 
         if (sceneNavigator != null)
-        {
-            // セレクトシーンへ遷移（セレクトを挟まない場合は直接 LoadGameScene() でも可）
-            sceneNavigator.LoadSelectScene();
-        }
+            sceneNavigator.LoadSelectScene(); // セレクトシーンへ遷移
     }
 
+    // チュートリアルボタンが押されたときの処理
     private void OnTutorialButtonClicked()
     {
         AudioManager.Instance?.PlayClick();
@@ -302,7 +282,8 @@ public class TitleManager : MonoBehaviour
                 Debug.Log("<color=cyan>【チュートリアル】</color> パネルを開きました。");
         }
     }
-
+    
+    // ゲーム終了ボタンが押されたときの処理
     private void OnExitButtonClicked()
     {
         AudioManager.Instance?.PlayClick();
@@ -341,8 +322,6 @@ public class TitleManager : MonoBehaviour
     private void OnDestroy()
     {
         if (titleLogoTransform != null)
-        {
             titleLogoTransform.DOKill();
-        }
     }
 }

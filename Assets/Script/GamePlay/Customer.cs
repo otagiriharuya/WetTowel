@@ -12,7 +12,7 @@ public enum CustomerEvaluation
     Miss // 誤差 大 または 失敗作（焦げ・カチコチ）
 }
 
-// 客のタイプ（頭の上のマークで見分ける。法被の色も同じ色）
+// 客のタイプ
 public enum CustomerType
 {
     Normal, // ふつう（藍色の法被）
@@ -23,15 +23,10 @@ public enum CustomerType
 
 public class Customer : MonoBehaviour
 {
-    // 数値設定は GameBalance にまとめた（Inspectorには置かない）
     private GameBalance Balance => GameBalance.Instance;
 
     private float targetTemperature = 75f; // 要求温度（0〜100）
     private float maxPatienceTime = 15f; // 我慢できる最大時間（秒）
-
-
-
-
 
     [SerializeField] private Image patienceBarImage; // ゲージ表示用のUI
     [SerializeField] private Text tempText; // 要求温度を表示するテキスト（例: "75℃" や "極熱"）
@@ -88,8 +83,7 @@ public class Customer : MonoBehaviour
     public bool IsServed => _isServed;
     public bool IsMoving => _isMoving;
 
-    // 吹き出し（クリーム地・太い紺枠）と我慢ゲージ（角丸・紺枠）に差し替える。
-    // 温度の色味とゲージの色変化は従来どおり（吹き出しの色味は薄める）。
+    // 吹き出と我慢ゲージ
     private void RestyleBubbleAndGauge()
     {
         // 中身は白にして、おしぼりと同じ色付けをする（50℃は白）。枠は別画像で色付けしない。
@@ -229,7 +223,7 @@ public class Customer : MonoBehaviour
         _difficultyScoreMultiplier = settings.scoreMultiplier;
     }
 
-    // タイプに合った見た目（法被の色）を適用する
+    // タイプに合った見た目を適用
     private void ApplyLookForType()
     {
         UpdateTypeMark(); // 頭の上のタイプマークを反映
@@ -250,12 +244,12 @@ public class Customer : MonoBehaviour
             bodyRenderer.sprite = normalSprite;
     }
 
-    // 頭の上のタイプマークを更新する（法被がカウンターに隠れるため、マークで見分ける）
+    // 頭の上のタイプマークを更新
     private void UpdateTypeMark()
     {
         if (typeMarkBadge == null || typeMarkText == null)
             return;
-        // 音符は他の記号より見かけが小さいため、のんびりだけ一回り大きくする
+
         int frontSize = CurrentType == CustomerType.Relaxed ? 96 : 78;
         typeMarkText.fontSize = frontSize;
         if (typeMarkOutlineText != null)
@@ -333,7 +327,6 @@ public class Customer : MonoBehaviour
     }
 
     // 我慢ゲージUIの量および色を更新
-    // 長さで残り時間を示す。下端を固定して上から減る（fillAmount では減りが表示されなかったため）
     private void UpdatePatienceUI()
     {
         if (patienceBarImage != null)
@@ -357,7 +350,7 @@ public class Customer : MonoBehaviour
         }
     }
 
-    // 客の要求パラメータ（要求温度・我慢時間・タイプ）を初期化
+    // 客の要求パラメータを初期化
     public void InitializeCustomer(float targetTemp, float patienceTime, CustomerType type, float typeScoreMultiplier)
     {
         targetTemperature = Mathf.Clamp(targetTemp, 0f, 100f);
@@ -518,14 +511,14 @@ public class Customer : MonoBehaviour
         }
     }
 
-    // 表情を切り替える（見た目だけ。仕様は変えない）
+    // 表情を切り替える
     private void SetExpression(Sprite sprite)
     {
         if (bodyRenderer != null && sprite != null)
             bodyRenderer.sprite = sprite;
     }
 
-    // PERFECT時のキラキラ演出（見た目だけ）
+    // PERFECT時のキラキラ演出
     private void SpawnSparkles()
     {
         if (sparkleSprite == null) return;
@@ -567,9 +560,7 @@ public class Customer : MonoBehaviour
 
             // GameManagerへペナルティ通知
             if (GameManager.Instance != null)
-            {
                 GameManager.Instance.ApplyAngerPenalty();
-            }
         }
 
         SetExpression(angrySprite);

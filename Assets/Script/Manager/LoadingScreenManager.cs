@@ -6,7 +6,6 @@ using DG.Tweening;
 
 public class LoadingScreenManager : MonoBehaviour
 {
-    // 数値設定は GameBalance にまとめた（Inspectorには置かない）
     private GameBalance Balance => GameBalance.Instance;
 
     private static string _nextSceneName; // 遷移する予定のシーン名
@@ -16,11 +15,11 @@ public class LoadingScreenManager : MonoBehaviour
 
     [SerializeField] private CanvasGroup canvasGroup; // フェード用のCanvasGroup
     [SerializeField] private Slider progressBar; // 進行度を示すスライダー (0〜1)
-    [SerializeField] private Text progressText; // パーセンテージ表示テキスト (例: "50%")
+    [SerializeField] private Text progressText; // パーセンテージ表示テキスト
 
     [SerializeField] private bool showDebugLog = true; // デバッグログの表示切り替え
 
-    // 外部（SceneNavigator等）から最初に呼ばれる入口
+    // 外部から最初に呼ばれる入口
     public static void LoadScene(string sceneName)
     {
         _nextSceneName = sceneName;
@@ -31,9 +30,7 @@ public class LoadingScreenManager : MonoBehaviour
         string loadingScene = isMobile ? mobileLoadingSceneName : winLoadingSceneName;
 
         if (Debug.isDebugBuild || Application.isEditor)
-        {
             Debug.Log($"<color=cyan>【ロード管理】</color> プラットフォーム判定: {(isMobile ? "Mobile" : "Windows")} ➔ ロードシーン '{loadingScene}' を経由します。");
-        }
 
         SceneManager.LoadScene(loadingScene); // ロード専用シーンへ一旦遷移する
     }
@@ -50,6 +47,7 @@ public class LoadingScreenManager : MonoBehaviour
         StartCoroutine(LoadSceneRoutine(_nextSceneName));
     }
 
+    // シーンロードのコルーチン
     private IEnumerator LoadSceneRoutine(string sceneName)
     {
         // フェードイン
@@ -85,17 +83,14 @@ public class LoadingScreenManager : MonoBehaviour
         }
     }
 
+    // 進行度UIの更新
     private void UpdateProgressUI(float progress)
     {
         if (progressBar != null)
-        {
             progressBar.value = progress;
-        }
 
         if (progressText != null)
-        {
             progressText.text = $"{Mathf.RoundToInt(progress * 100f)}%";
-        }
     }
 
     private static bool IsMobilePlatform()

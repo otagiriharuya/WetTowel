@@ -11,10 +11,9 @@ public enum WetTowelState
 
 public class WetTowel : MonoBehaviour
 {
-    // 実行中の状態。Inspectorには出さない（初期温度は50℃）
-    private float currentTemperature = 50f;
+    
+    private float currentTemperature = 50f; // 実行中の状態（初期温度は50℃）
     private WetTowelState currentState = WetTowelState.Normal;
-    // 焦げる／カチコチになる温度は GameBalance にまとめた（説明文と食い違わないように）
 
     [SerializeField] private SpriteRenderer spriteRenderer; // スプライト描画コンポーネント
     [SerializeField] private Color coldColor = Color.cyan; // 極冷時のマスク色（0）
@@ -35,21 +34,6 @@ public class WetTowel : MonoBehaviour
             spriteRenderer = GetComponent<SpriteRenderer>();
     }
 
-    private void Update()
-    {
-        // 開発テスト用：キーボード操作で手動で温度を変えてテスト可能
-#if UNITY_EDITOR
-        var keyboard = Keyboard.current;
-        if (keyboard != null)
-        {
-            if (keyboard.upArrowKey.isPressed)
-                ChangeTemperature(20f * Time.deltaTime);
-            if (keyboard.downArrowKey.isPressed)
-                ChangeTemperature(-20f * Time.deltaTime);
-        }
-#endif
-    }
-
     // 温度を加算・減算し、色や状態を自動更新する
     public void ChangeTemperature(float delta)
     {
@@ -60,7 +44,7 @@ public class WetTowel : MonoBehaviour
         UpdateStateAndVisual();
     }
 
-    // 温度に応じた状態とビジュアル（色）を更新
+    // 温度に応じた状態と色を更新
     private void UpdateStateAndVisual()
     {
         // 限界値による状態遷移チェック
@@ -77,7 +61,7 @@ public class WetTowel : MonoBehaviour
                 Debug.LogWarning($"<color=blue>【状態変更】</color> {gameObject.name} がカチコチになりました！");
         }
 
-        // 見た目（カラー）の更新
+        // 見た目の更新
         if (spriteRenderer == null) return;
 
         switch (currentState)

@@ -21,9 +21,8 @@ public class InitApp : MonoBehaviour
     private void Awake()
     {
         Application.targetFrameRate = targetFrameRate;
-        // 仮想マウスを起動時に作る（タイトル・セレクト・ゲームを通してずっと使う）。
-        // 感度もここで読み込む（未保存時は 1）。画面設定はなし。
-        GameCursor.EnsureCreated();
+        
+        GameCursor.EnsureCreated(); // カーソルの初期化
         ApplyPlatformSettings(); // 解像度・画面向きの設定
     }
 
@@ -51,7 +50,7 @@ public class InitApp : MonoBehaviour
     }
 
     // プレイヤーの画面サイズに合わせる。比率は設計解像度（1920x1080 = 16:9）を保つ。
-    // 画面が 16:9 でない時は、その中に収まる最大の 16:9 にする。
+    // 画面が 16:9 でない時は、その中に収まる最大の16:9に
     private void FitResolutionToDisplay()
     {
         int displayW = Display.main.systemWidth;

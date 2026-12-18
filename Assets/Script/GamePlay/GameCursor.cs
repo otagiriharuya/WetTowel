@@ -73,7 +73,7 @@ public class GameCursor : MonoBehaviour
     // ポインタの移動量を直接与える
     public void ApplyDelta(Vector2 delta)
     {
-        // 急なジャンプ（フォーカス復帰など）は無視する
+        // 急なジャンプは無視する
         if (delta.magnitude > 500f)
             return;
         _screenPos += delta * Sensitivity;
@@ -91,8 +91,7 @@ public class GameCursor : MonoBehaviour
         UpdateImagePosition();
     }
 
-    // 実マウスの移動量を処理する。画面端を越えようとしたらそのまま OS マウスを解放し、
-    // 画面外（別モニタなど）へ出られるようにする。どの画面からでも出られる。
+    // 実マウスの移動量を処理
     public void ProcessDelta(Vector2 delta)
     {
         if (_released)
@@ -108,9 +107,9 @@ public class GameCursor : MonoBehaviour
         }
     }
 
+    // ドラッグ中に画面外へ出たら、おしぼりは提供せずに戻す
     private void ReleaseOsCursor()
     {
-        // ドラッグ中に画面外へ出たら、おしぼりは提供せずに戻す
         if (_dragging != null)
             CancelDrag();
         _released = true;
@@ -119,7 +118,7 @@ public class GameCursor : MonoBehaviour
             _image.enabled = false;
     }
 
-    // OS マウスが画面内に戻ってきたら取り戻す
+    // OSマウスが画面内に戻ってきたら取り戻す
     private void TryRecapture(Vector2 osPos)
     {
         bool inside = osPos.x > 2f && osPos.x < Screen.width - 2f
@@ -160,7 +159,7 @@ public class GameCursor : MonoBehaviour
             _dragging.DragTo(WorldPosition);
     }
 
-    // ゲームシーンの開始時に GameManager から呼ぶ。
+    // ゲームシーンの開始時にGameManagerから呼ぶ。
     public static void EnsureCreated()
     {
         if (Instance != null)
@@ -171,13 +170,12 @@ public class GameCursor : MonoBehaviour
         Instance = go.GetComponent<GameCursor>();
         Instance.BuildUI();
         Cursor.visible = false;
-        // 起動直後の Mouse 位置は (0,0) のことがある（最初のイベント前）。
-        // そのまま使うと OS カーソルが画面の隅に飛ぶため、中央から始める。
+        // そのまま使うと OS カーソルが画面の隅に飛ぶため、中央から始める
         Instance._screenPos = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
         Instance.UpdateImagePosition();
     }
 
-    // タイトル画面の開始時に TitleManager から呼ぶ。
+    // タイトル画面の開始時にTitleManagerから呼ぶ。
     public static void DestroyCursor()
     {
         if (Instance != null)
@@ -216,7 +214,7 @@ public class GameCursor : MonoBehaviour
 
     private void Update()
     {
-        // Esc キーでアプリを終了する（全シーン共通。設定パネルが開いていても終了する）
+        // Esc キーでアプリを終了する
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             QuitApplication();
@@ -249,7 +247,7 @@ public class GameCursor : MonoBehaviour
 
     private void TryBeginDrag()
     {
-        // ゲームシーン以外（タイトル・セレクトなど）では掴まない
+        // ゲームシーン以外では掴まない
         if (GameManager.Instance == null)
             return;
         if (GameManager.Instance.CurrentState != GameState.Playing)
@@ -303,7 +301,7 @@ public class GameCursor : MonoBehaviour
         }
     }
 
-    // ドラッグ中のタオルを、提供せずに元の場所へ戻す（ポーズ時に呼ぶ）
+    // ドラッグ中のタオルを、提供せずに元の場所へ戻す
     public void CancelDrag()
     {
         if (_dragging != null)
@@ -318,7 +316,7 @@ public class GameCursor : MonoBehaviour
         }
     }
 
-    // アプリ終了（エディタでは再生停止、ビルドではアプリ終了）
+    // アプリ終了
     private static void QuitApplication()
     {
 #if UNITY_EDITOR
@@ -332,7 +330,7 @@ public class GameCursor : MonoBehaviour
     {
         if (_imageRt == null)
             return;
-        // CanvasScaler があるため、位置は scaleFactor で割った座標系で置く
+        // 位置はscaleFactorで割った座標系で置く
         float s = _canvas != null ? _canvas.scaleFactor : 1f;
         if (s <= 0f)
             s = 1f;

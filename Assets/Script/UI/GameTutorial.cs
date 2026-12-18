@@ -13,8 +13,7 @@ public class GameTutorial : MonoBehaviour
     [SerializeField] private Text stepLabel; // 「1 / 5」などの進行表示
     [SerializeField] private Button helpButton; // ゲーム画面の「？」ボタン（再表示用）
 
-    // おしぼり提供の一連の流れ（既存ルールの説明のみ）
-    // Round7：カウンターの下にスロットが並ぶ新しい配置に合わせた短い事実文
+    // おしぼり提供の一連の流れ
     private static readonly string[] Steps =
     {
 "おしぼりを取る\nカウンターの下、左端のタオルの山からドラッグする。",
@@ -28,7 +27,7 @@ public class GameTutorial : MonoBehaviour
     private int _currentStep;
     private bool _isShowing;
 
-    // Round25: ボタンとパネルの見た目（角丸ボタン・紙テクスチャ）
+    // ボタンとパネルの見た目
     private static Sprite _btnCreamSprite;
     private static Sprite _paperSprite;
     private static Sprite _whiteSprite;
@@ -69,7 +68,7 @@ public class GameTutorial : MonoBehaviour
         }
     }
 
-    // ボタンに角丸クリームのスプライトを付ける（9-slice）。文字色は変えない。
+    // ボタンに角丸クリームのスプライトを付ける
     private static void ApplyCreamButton(Button button)
     {
         if (button == null || BtnCreamSprite == null)
@@ -103,15 +102,14 @@ public class GameTutorial : MonoBehaviour
             StartCoroutine(ShowAfterFirstFrame());
     }
 
+    // 初期化が終わってから表示する
     private IEnumerator ShowAfterFirstFrame()
     {
-        // GameManager.Start() などの初期化が終わってから表示する
         yield return null;
         ShowTutorial();
     }
 
-    // チュートリアルの箱を紙テクスチャ＋紺の枠に、次へ／スキップボタンに角丸クリームを付ける。
-    // 「？」ボタンは今のまま。
+    // チュートリアルの箱
     private void RestylePanel()
     {
         if (_restyled)

@@ -19,9 +19,7 @@ public class CustomerTypeSettings
     public float scoreMultiplier = 1f; // スコア倍率
 }
 
-// ゲームの数値設定は全部ここ（Assets/Resources/GameBalance.asset）。
-// 各スクリプトのInspectorには数値を置かない。値を変える時はこのアセットを編集する。
-// 遊び方・Ruleの説明もここを読むので、説明とゲームが食い違わない。
+// ゲームの数値設定をになう
 [CreateAssetMenu(fileName = "GameBalance", menuName = "WetTowel/Game Balance")]
 public class GameBalance : ScriptableObject
 {
@@ -29,8 +27,8 @@ public class GameBalance : ScriptableObject
     public float initialTime = 60f; // STANDARD（NORMAL）の制限時間（秒）
     public float maxTime = 99f; // 制限時間の最大値
     public float easyStartTimeBonus = 20f; // EASYの初期時間ボーナス
-    public float hardStartTimeBonus = -15f; // HARDの初期時間ペナルティ（SCORE ATTACKは initialTime + これ）
-    public float endlessInitialTime = 999f; // ENDLESSの初期時間（時間制限なしの代わり）
+    public float hardStartTimeBonus = -15f; // HARDの初期時間ペナルティ
+    public float endlessInitialTime = 9999f; // ENDLESSの初期時間
     public float endlessRampSeconds = 120f; // ENDLESSがHARD相当まで上がる時間
 
     [Header("時間の増減")]

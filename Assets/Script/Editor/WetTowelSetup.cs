@@ -24,7 +24,7 @@ public static class WetTowelSetup
             return;
         }
 
-        FixPrefabs(wetTowel, customer);
+        FixPrefabs(wetTowel, customer); // スプライト設定
         foreach (string scene in SetupConstants.TitleScenes) SetupHowToPanel(scene, "TutorialPanel", HowToPlayPanel.PanelKind.Flow);
         foreach (string scene in SetupConstants.SelectScenes) SetupHowToPanel(scene, "RulePanel", HowToPlayPanel.PanelKind.Rules);
         foreach (string scene in SetupConstants.GameScenes) SetupGameScene(scene, whiteSquare);
@@ -33,6 +33,7 @@ public static class WetTowelSetup
         Debug.Log("[WetTowel] Setup Completion が完了しました。");
     }
 
+    // 全てのシーンのスプライト設定を確認
     [MenuItem("WetTowel/Verify References")]
     public static void VerifyReferences()
     {
@@ -63,6 +64,7 @@ public static class WetTowelSetup
             : $"[Verify] 問題 {problems} 件が残っています。");
     }
     
+    // スプライトをインポート
     private static void ImportSpritesAsSprite()
     {
         foreach (string path in new[] { SetupConstants.WhiteSquarePath, SetupConstants.WetTowelPath, SetupConstants.CustomerPath })
@@ -81,6 +83,7 @@ public static class WetTowelSetup
         }
     }
 
+    // プラハブのスプライト設定
     private static void FixPrefabs(Sprite wetTowel, Sprite customer)
     {
         GameObject customerRoot = PrefabUtility.LoadPrefabContents(SetupConstants.CustomerPrefabPath);
@@ -106,6 +109,7 @@ public static class WetTowelSetup
         PrefabUtility.UnloadPrefabContents(towelRoot);
     }
 
+    // 選び方パネルのセットアップ
     private static void SetupHowToPanel(string scenePath, string panelName, HowToPlayPanel.PanelKind kind)
     {
         Scene scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
@@ -190,6 +194,7 @@ public static class WetTowelSetup
         Debug.Log($"[WetTowel] {scenePath}: {panelName} をページ式の遊び方パネルにしました。");
     }
 
+    // ページ送りボタンを配置
     private static void FixHowToPanelButtons(GameObject panel, Transform imgTr)
     {
         if (imgTr == null)
@@ -232,6 +237,7 @@ public static class WetTowelSetup
         Debug.Log($"[WetTowel] {panel.name}: ページ送りボタンを白パネル内に固定サイズ（120x48）で配置しました。");
     }
 
+    // ゲームシーンの設定
     private static void SetupGameScene(string scenePath, Sprite whiteSquare)
     {
         Scene scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);

@@ -8,11 +8,10 @@ public class MachineUnlockManager : MonoBehaviour
     public class UnlockData
     {
         public GameObject targetMachine; // 解放する設備
-        [System.NonSerialized] public bool isUnlocked = false; // 解放済みフラグ（実行中の状態。Inspectorには出さない）
+        [System.NonSerialized] public bool isUnlocked = false; // 解放済みフラグ
     }
 
-    // 解放に必要なスコアは GameBalance にまとめた（説明文と食い違わないように）。
-    // 設備の名前で保冷庫か保温庫かを分ける。
+    // 設備の名前で保冷庫か保温庫かを分ける
     private int ThresholdScore(UnlockData setting)
     {
         if (setting.targetMachine != null && setting.targetMachine.name.Contains("Cooler"))
@@ -67,7 +66,7 @@ public class MachineUnlockManager : MonoBehaviour
             setting.targetMachine.SetActive(true);
             AudioManager.Instance?.PlayUnlock();
 
-            // 登場演出（DOTweenで小さくポップアップさせる）
+            // 登場演出
             Transform targetTransform = setting.targetMachine.transform;
             targetTransform.localScale = Vector3.zero;
             targetTransform.DOScale(Vector3.one, 0.4f).SetEase(Ease.OutBack);

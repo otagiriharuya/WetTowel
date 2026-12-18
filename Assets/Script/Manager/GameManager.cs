@@ -15,8 +15,6 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
 
-    // 数値設定は GameBalance（Assets/Resources/GameBalance.asset）にまとめた。
-    // ここに数値を持たないので、Inspectorで変えて競合することはない。
     private GameBalance Balance => GameBalance.Instance;
 
     [SerializeField] private bool showDebugLog = true; // デバッグログの表示切り替え

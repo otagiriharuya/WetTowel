@@ -49,7 +49,7 @@ public class SelectManager : MonoBehaviour
         }
     }
 
-    // ボタンに角丸クリームのスプライトを付ける（9-slice）。文字色は変えない。
+    // ボタンに角丸クリームのスプライトを付ける
     private static void ApplyCreamButton(Button button)
     {
         if (button == null || BtnCreamSprite == null)
@@ -62,8 +62,7 @@ public class SelectManager : MonoBehaviour
         img.color = Color.white;
     }
 
-    // 矢印ボタン（モード・難易度の左右）：クリームのボタンの上に紺の三角を重ねる。
-    // 元は三角のスプライトだけだったので、ボタンの見た目に差し替える際に矢印を子として足す。
+    // 矢印ボタン（モード・難易度の左右）：クリームのボタンの上に紺の三角を重ねる
     private static void ApplyArrowButton(Button button, bool right)
     {
         if (button == null)
@@ -96,8 +95,7 @@ public class SelectManager : MonoBehaviour
         img.raycastTarget = false;
     }
 
-    // 矢印ボタン本体と三角の両方を有効／無効の見た目にする。
-    // 三角は子Imageなので、ボタンの無効化だけではグレーにならない。
+    // 矢印ボタン本体と三角の両方を有効／無効の見た目にする
     private static void SetArrowButtonEnabled(Button button, bool enabled)
     {
         if (button == null)
@@ -112,8 +110,7 @@ public class SelectManager : MonoBehaviour
         }
     }
 
-    // モード・難易度の表示欄に、ボタンと同じ角丸クリーム＋紺の縁を付ける。
-    // 表示欄は表示文字の兄弟（親の下にある Image）なので、兄弟から探す。
+    // モード・難易度の表示欄に、ボタンと同じ角丸クリーム＋紺の縁を付ける
     private static void ApplyPaperPanel(Text labelText)
     {
         if (labelText == null || BtnCreamSprite == null)
@@ -186,8 +183,7 @@ public class SelectManager : MonoBehaviour
             Debug.Log("<color=cyan>【セレクト画面】</color> 初期化が完了しました。");
     }
 
-    // セレクトのボタンに角丸クリームのスプライトを付ける。
-    // ミニゲームボタン（鍵付き・無効）と閉じるボタン（×）は今のまま。
+    // セレクトのボタンに角丸クリームのスプライトを付ける
     private void RestyleSelectButtons()
     {
         ApplyCreamButton(startButton);
@@ -281,7 +277,7 @@ public class SelectManager : MonoBehaviour
         if (modeText != null)
             modeText.text = _modes[_currentModeIndex];
 
-        // TIME / SCORE ATTACK は難易度HARD固定のため、難易度ボタンを無効化する
+        // TIME / SCORE ATTACK は難易度HARD固定のため、難易度ボタンを無効化
         bool diffLocked = selectedMode == "TIME ATTACK" || selectedMode == "SCORE ATTACK";
         SetArrowButtonEnabled(diffPrevButton, !diffLocked);
         SetArrowButtonEnabled(diffNextButton, !diffLocked);
